@@ -261,11 +261,11 @@ var FILAS_GUIA = 6;           // cuántos canales entran en pantalla
 
 function ahoraSeg() { return Date.now() / 1000; }
 
-// Hora al estilo del decodificador: 5:17p
+// Hora en formato 24 h: 17:44
 function hora(seg) {
   var d = new Date(seg * 1000);
-  var m = d.getMinutes();
-  return (d.getHours() % 12 || 12) + ':' + (m < 10 ? '0' : '') + m + (d.getHours() < 12 ? 'a' : 'p');
+  var h = d.getHours(), m = d.getMinutes();
+  return (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m;
 }
 
 function fecha(seg) {
