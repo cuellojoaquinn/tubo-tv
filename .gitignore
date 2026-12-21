@@ -1,0 +1,6 @@
+# Películas preparadas en HLS: pesadas y con derechos de autor
+web/peliculas/
+
+# Logs
+*.log
+

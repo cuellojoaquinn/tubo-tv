@@ -1,0 +1,29 @@
+{
+  "inicio": "2026-12-21T00:00:00-03:00",
+  "canales": [
+    {
+      "numero": 1,
+      "nombre": "Maratón Mi pobre angelito",
+      "peliculas": [
+        { "titulo": "Mi pobre angelito", "ruta": "peliculas/home-alone/index.m3u8", "duracion": 6174 },
+        { "titulo": "Mi pobre angelito 2", "ruta": "peliculas/home-alone-2/index.m3u8", "duracion": 7200 }
+      ]
+    },
+    {
+      "numero": 2,
+      "nombre": "Magia navideña",
+      "peliculas": [
+        { "titulo": "Harry Potter y la piedra filosofal", "ruta": "peliculas/harry-potter/index.m3u8", "duracion": 9141 },
+        { "titulo": "Toy Story (tráiler)", "ruta": "peliculas/toy-story/index.m3u8", "duracion": 93 }
+      ]
+    },
+    {
+      "numero": 3,
+      "nombre": "Comedias de Navidad",
+      "peliculas": [
+        { "titulo": "Santa Cláusula", "ruta": "peliculas/santa-clause/index.m3u8", "duracion": 5828 },
+        { "titulo": "Jingle All the Way", "ruta": "peliculas/jingle/index.m3u8", "duracion": 5372 }
+      ]
+    }
+  ]
+}
