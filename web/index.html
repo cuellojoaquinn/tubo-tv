@@ -4,94 +4,232 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Canales navideños</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=PT+Sans+Caption:wght@400;700&display=swap">
 <style>
-  html, body { margin: 0; height: 100%; background: #000; color: #fff;
-               font-family: system-ui, sans-serif; overflow: hidden; }
-  video { width: 100%; height: 100%; object-fit: contain; background: #000; }
+  /* 1rem = 1% del ancho de una pantalla 16:9. Sin variables CSS, para navegadores de TV viejos */
+  html { font-size: 1vw; }
+  @media (min-aspect-ratio: 16/9) { html { font-size: 1.7778vh; } }
 
-  /* Cartel de información (OSD) */
-  #osd { position: fixed; left: 4vw; bottom: 6vh; max-width: 60vw;
-         background: rgba(0,0,0,.78); padding: 1.4vw 2vw; border-radius: .8vw;
-         border-left: .5vw solid #c0392b; transition: opacity .5s; }
-  #osd.oculto { opacity: 0; }
-  #num { font-size: 4vw; font-weight: 700; }
-  #nombre { font-size: 1.8vw; opacity: .85; margin-left: 1.2vw; }
-  .linea { margin-top: .8vw; font-size: 1.6vw; }
-  .etiqueta { color: #f1c40f; font-weight: 600; margin-right: .8vw; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #000; color: #dcdcdc; overflow: hidden;
+               font-family: "PT Sans Caption", "Open Sans", Verdana, sans-serif; }
+  video { position: fixed; left: 0; top: 0; width: 100%; height: 100%; object-fit: contain; background: #000; }
+  video.zoom { object-fit: cover; }
 
-  /* Reloj, siempre visible */
-  #reloj { position: fixed; top: 4vh; right: 4vw; font-size: 2.2vw; font-weight: 600;
-           background: rgba(0,0,0,.5); padding: .4vw 1vw; border-radius: .6vw; }
+  /* Banner superior: canal, película y hora */
+  #osd { position: fixed; left: 0; right: 0; top: 0; transition: opacity .3s; }
+  #osd.oculto { opacity: 0; pointer-events: none; }
+  #cabecera { position: relative; height: 10.9rem; background: linear-gradient(#232323, #0c0d0e 55%, #000); }
+  #cabecera > div { position: absolute; top: 3.2rem; line-height: 1.25; white-space: nowrap; }
+  #cabecera b { display: block; font-weight: 400; font-size: 2.1rem; }
+  #cabecera small { display: block; font-size: 1.5rem; color: #969696; }
+  #cabecera .canal { left: 7.7%; }
+  #cabecera .peli { left: 31.7%; right: 24%; }
+  #cabecera .peli * { overflow: hidden; text-overflow: ellipsis; }
+  #cabecera .reloj { left: 86.4%; }
+  #cabecera .reloj small { color: #dcdcdc; }
+  #cabecera .marca { right: 14.6%; top: 3.3rem; padding: 0.7rem 0.6rem;
+                     font-size: 1.5rem; color: #fff; background: linear-gradient(#36a6e2, #0a5488); }
 
-  /* Número que se va tipeando con el control */
-  #digitos { position: fixed; top: 4vh; left: 50%; transform: translateX(-50%);
-             font-size: 6vw; font-weight: 700; text-shadow: 0 0 1vw #000; display: none; }
+  /* Solapas: aparecen con OK */
+  #solapas { display: none; height: 3.7rem;
+             border-top: 0.1rem solid #3a3d42; border-bottom: 0.1rem solid #000; }
+  #osd.menu #solapas { display: flex; }
+  #solapas span { flex: auto; display: flex; align-items: center; justify-content: center; cursor: pointer;
+                  font-size: 1.8rem; background: linear-gradient(#2b2d31, #15171a); border-right: 0.1rem solid #000; }
+  #solapas .sel, #panel .sel, #grilla .sel { background: linear-gradient(#36a6e2, #0a5488); color: #fff; }
 
-  /* Indicador de silencio */
-  #indicador-mute { position: fixed; top: 4vh; left: 4vw; font-size: 2.2vw;
-                    background: rgba(0,0,0,.6); padding: .4vw 1vw; border-radius: .6vw; display: none; }
+  /* Panel que se despliega debajo de las solapas (Info y Últimos 4) */
+  #panel { display: none; width: 56rem; background: rgba(8,9,10,.94); font-size: 1.7rem; }
+  #panel p { margin: 0; padding: 0.6rem 2rem; line-height: 1.4; }
+  #panel p:first-child { padding-top: 1.4rem; }
+  #panel p:last-child { padding-bottom: 1.6rem; }
+  #panel .suave { color: #969696; }
+  #panel div { padding: 1rem 2rem; border-bottom: 0.1rem solid #000; cursor: pointer; }
 
-  /* Placa "A continuación" en los últimos segundos de cada película */
-  #placa { position: fixed; left: 50%; bottom: 6vh; transform: translateX(-50%);
-           background: rgba(192,57,43,.92); padding: 1vw 2.4vw; border-radius: .8vw;
-           font-size: 2vw; font-weight: 600; display: none; white-space: nowrap; }
+  /* Avisos: número tipeado, silencio y "A continuación" */
+  .aviso { position: fixed; display: none; background: linear-gradient(#232323, #0c0d0e 55%, #000); border: 0.1rem solid #3a3d42;
+           white-space: nowrap; z-index: 3; }
+  #digitos { top: 3rem; left: 7.7rem; padding: 0.8rem 2rem;
+             font-size: 3.4rem; }
+  #indicador-mute { left: 4rem; bottom: 3rem; padding: 0.8rem 1.6rem;
+                    font-size: 1.7rem; }
+  #placa { right: 4rem; bottom: 7.5rem; padding: 1rem 2rem;
+           font-size: 1.8rem; }
 
   /* Guía de programación */
-  #guia { position: fixed; inset: 0; background: rgba(0,0,0,.9); padding: 5vh 5vw;
-          box-sizing: border-box; display: none; }
-  #guia h2 { margin: 0 0 2vh; font-size: 2.6vw; }
-  #guia h2 small { font-size: 1.4vw; opacity: .6; font-weight: 400; margin-left: 1.5vw; }
-  #guia table { width: 100%; border-collapse: collapse; table-layout: fixed; }
-  #guia td { padding: 1.2vw 1vw; font-size: 1.4vw; vertical-align: top;
-             border-bottom: 1px solid rgba(255,255,255,.12); }
-  #guia td.canal { width: 18%; font-weight: 700; font-size: 1.6vw; }
-  #guia td .hora { display: block; color: #f1c40f; font-weight: 600; margin-bottom: .3vw; }
-  #guia td.ahora { background: rgba(255,255,255,.06); }
-  #guia tr.seleccionado td { background: rgba(192,57,43,.55); }
+  #guia { position: fixed; left: 0; right: 0; top: 0; bottom: 0; display: none;
+          background: linear-gradient(#232323, #0c0d0e 30%, #000); }
+  body.con-guia #guia { display: block; }
+  body.con-guia #osd, body.con-guia #controles { display: none; }
+  body.con-guia video { left: auto; right: 4vw; top: 2.4rem; width: 26rem;
+                        height: 14.6rem; border: 0.1rem solid #55585e; z-index: 2; }
+  #ficha { position: absolute; left: 4vw; top: 2.4rem; width: 60rem; }
+  #ficha b { display: block; font-weight: 400; font-size: 2.8rem; white-space: nowrap;
+             overflow: hidden; text-overflow: ellipsis; }
+  #ficha small { display: block; font-size: 1.7rem; color: #969696; margin: 0.6rem 0; }
+  #ficha span { display: block; font-size: 1.6rem; line-height: 1.4; max-height: 6.8rem; overflow: hidden; }
+  #grilla { position: absolute; left: 4vw; right: 4vw; top: 18.2rem; }
+  .fila { display: flex; height: 4.7rem; margin-bottom: 0.2rem; font-size: 1.6rem; }
+  .fila.horas { height: 3.2rem; background: linear-gradient(#2b2d31, #15171a); }
+  .fila .canal { flex: none; width: 21rem; padding-left: 1rem; display: flex; align-items: center;
+                 font-size: 1.4rem; }
+  .fila .canal b { flex: none; width: 4rem; font-weight: 400; font-size: 2rem; }
+  .fila .tiempo { position: relative; flex: 1; overflow: hidden; }
+  .fila .tiempo span { position: absolute; top: 0; bottom: 0; display: flex; align-items: center; overflow: hidden;
+                       white-space: nowrap; padding-left: 0.8rem; }
+  .fila .prog { background: linear-gradient(#2b2d31, #15171a); border-left: 0.15rem solid #000; cursor: pointer; }
+  .fila .prog.corto { padding: 0; font-size: 0; }
+  #ayuda { position: absolute; left: 4vw; bottom: 1.4rem; font-size: 1.4rem; color: #969696; }
+  #ayuda i { display: inline-block; width: 1.6rem; height: 1rem;
+             margin: 0 0.5rem 0 2.5rem; border-radius: 0.2rem; }
 
-  /* Botones en pantalla (para mouse o puntero del Magic Remote) */
-  #controles { position: fixed; right: 3vw; bottom: 6vh; display: flex; flex-direction: column; gap: 1vw; }
-  #controles button { font-size: 2vw; width: 5vw; height: 5vw; min-width: 48px; min-height: 48px;
-                      border-radius: 50%; border: 0; background: rgba(255,255,255,.18);
-                      color: #fff; cursor: pointer; }
-  #controles button:focus { outline: .3vw solid #f1c40f; }
+  /* Botones para mouse o Magic Remote: solo aparecen al mover el puntero */
+  #controles { position: fixed; right: 3rem; top: 50%; transform: translateY(-50%); opacity: 0;
+               pointer-events: none; transition: opacity .3s; }
+  #controles.visible { opacity: 1; pointer-events: auto; }
+  #controles button { display: block; font-family: inherit; width: 5rem; height: 4rem; min-width: 48px; min-height: 40px;
+                      font-size: 1.8rem; border: 0; border-bottom: 1px solid #000; background: linear-gradient(#2b2d31, #15171a);
+                      color: #dcdcdc; cursor: pointer; }
+  #controles button:hover, #controles button:focus { background: linear-gradient(#36a6e2, #0a5488); outline: 0; }
 
-  /* Pantalla de encendido */
-  #encender { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center;
-              justify-content: center; background: #000; font-size: 3vw; cursor: pointer; text-align: center; }
-  #encender small { font-size: 1.4vw; opacity: .6; margin-top: 2vw; line-height: 1.6; }
+  /* Navidad: guirnalda de luces y nieve sobre los carteles */
+  .guirnalda { position: absolute; left: 0; right: 0; pointer-events: none; }
+  .guirnalda svg { position: absolute; left: 0; top: 0; width: 100%; }
+  .guirnalda .luz { animation: titilar 1.6s steps(1) infinite; }
+  .guirnalda .luz + .luz { animation-delay: -.8s; }
+  @keyframes titilar { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+  #osd.oculto .luz { animation: none; }
+  #cabecera .guirnalda { left: 0; top: 7.9rem; }
+  #cabecera .marca { background: linear-gradient(#d8363c, #8e151c); }
+  .nevado:before { content: ""; position: absolute; left: -.3rem; right: -.3rem; top: -.7rem; height: 1.2rem;
+                   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 10'%3E%3Cpath fill='%23eef5f8' d='M0 4Q5 0 12 2T27 2T43 1T60 4V7Q56 10 52 7T44 7Q40 11 35 7T25 7Q20 9 16 7T8 7Q4 10 0 7Z'/%3E%3C/svg%3E") 0 0 / 7.2rem 1.2rem repeat-x; }
+
+  /* Hora apagada mientras se mira la película */
+  #hora-fija { position: fixed; right: 4rem; bottom: 3rem; font-size: 2rem; color: #fff; opacity: 0;
+               text-shadow: 0 0 .3rem #000, 0 0 .1rem #000; transition: opacity 1s; pointer-events: none; }
+  #osd.oculto ~ #hora-fija { opacity: .45; }
+  body.con-guia #hora-fija { display: none; }
+
+  /* Inicio */
+  #encender { position: fixed; left: 0; right: 0; top: 0; bottom: 0; z-index: 4; overflow: hidden; cursor: pointer;
+              background: linear-gradient(#0a1c30, #17405a 75%); color: #f4efe2; }
+  #encender .guirnalda { top: 0; }
+  #paisaje { position: absolute; left: 0; bottom: 0; width: 100%; height: 26rem; }
+  #presentacion { position: absolute; left: 7rem; bottom: 18rem; width: 40rem; }
+  #presentacion h1 { margin: 0; font-size: 8rem; line-height: 1; font-weight: 700; }
+  #presentacion p { margin: 1.6rem 0 2.6rem; font-size: 2rem; line-height: 1.45; }
+  #boton-encender { font: inherit; font-size: 2.1rem; padding: 1.2rem 2.8rem; color: #fff; cursor: pointer; border: 0;
+                    border-radius: .6rem; background: #c22a31; }
+  #boton-encender:focus, #boton-encender:hover { outline: .3rem solid #f4efe2; outline-offset: .3rem; }
+  #pista { position: absolute; left: 7rem; bottom: 3.4rem; font-size: 1.5rem; color: #21435a; }
+  #tele { position: absolute; right: 6rem; bottom: 5rem; width: 41rem; height: 41rem; }
+  #tele svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+  .copo { position: absolute; top: -2rem; border-radius: 50%; background: #fff; will-change: transform;
+          animation: caer linear infinite; }
+  @keyframes caer { to { transform: translate(4rem, 75rem); } }
+
+  /* Encendido: sobre negro, un punto se estira en línea y de ella se abre la palabra TUBO TV */
+  #tubo { position: fixed; left: 0; right: 0; top: 0; bottom: 0; z-index: 5; overflow: hidden; display: none;
+          background: #000; transition: opacity 1.1s ease-in-out; }
+  #tubo.listo { opacity: 0; }
+  #tubo > div { position: absolute; left: 50%; top: 50%; }
+  #tubo .palabra { width: 70rem; height: 14rem; margin: -7rem 0 0 -35rem; line-height: 14rem; text-align: center;
+                   font-size: 11rem; font-weight: 700; white-space: nowrap; color: #f4efe2;
+                   animation: abrir 1.1s .9s cubic-bezier(.3, 0, .2, 1) both; }
+  /* Copia blanca con halo: es el fósforo encendido, que se enfría hasta dejar la palabra normal */
+  #tubo .brillo { animation: enfriar 1.7s 1.2s ease-out both; }
+  #tubo .brillo .palabra { color: #fff; text-shadow: 0 0 .4rem #fff, 0 0 1.6rem #9fd0ff, 0 0 4.5rem #4a9cff; }
+  #tubo .punto { width: 12rem; height: 12rem; margin: -6rem 0 0 -6rem; animation: punto 1s both;
+                 background: radial-gradient(circle, #fff 0, #fff 3%, rgba(196,228,255,.65) 7%, rgba(110,175,255,.2) 25%, transparent 68%); }
+  #tubo .linea { width: 60rem; height: 9rem; margin: -4.5rem 0 0 -30rem; animation: linea 1.4s .4s cubic-bezier(.3, 0, .2, 1) both;
+                 background: radial-gradient(ellipse closest-side, rgba(190,224,255,.55), rgba(100,165,255,.16) 35%, transparent); }
+  #tubo .linea:after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: .16rem; margin-top: -.08rem;
+                       background: linear-gradient(90deg, transparent, #fff 22%, #fff 78%, transparent); }
+  @keyframes abrir { 0% { transform: scale(1.06, .01); opacity: 0; } 15% { opacity: 1; } 100% { transform: scale(1, 1); opacity: 1; } }
+  @keyframes enfriar { from { opacity: 1; } to { opacity: 0; } }
+  @keyframes punto { 0% { transform: scale(.2); opacity: 0; } 45% { transform: scale(1); opacity: 1; }
+                     100% { transform: scale(1.3); opacity: 0; } }
+  @keyframes linea { 0% { transform: scaleX(0); opacity: 0; } 12% { opacity: 1; } 40% { transform: scaleX(1); opacity: 1; }
+                     100% { transform: scaleX(1.1); opacity: 0; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .copo { display: none; }
+    .guirnalda .luz { animation: none; }
+    #tubo .brillo, #tubo .linea, #tubo .punto { display: none; }
+  }
 </style>
 </head>
 <body>
 <video id="tv" playsinline></video>
 
 <div id="osd" class="oculto">
-  <div><span id="num"></span><span id="nombre"></span></div>
-  <div class="linea"><span class="etiqueta">Ahora</span><span id="ahora"></span></div>
-  <div class="linea"><span class="etiqueta">Después</span><span id="despues"></span></div>
+  <div id="cabecera">
+    <div class="canal"><b id="num"></b><small id="nombre"></small></div>
+    <div class="peli"><b id="ahora"></b><small id="despues"></small></div>
+    <div class="marca nevado">TUBO</div>
+    <div class="reloj"><b id="reloj"></b><small id="fecha"></small></div>
+    <div class="guirnalda"></div>
+  </div>
+  <div id="solapas"></div>
+  <div id="panel"></div>
 </div>
 
-<div id="reloj"></div>
-<div id="digitos"></div>
-<div id="indicador-mute">🔇 Silencio</div>
-<div id="placa"></div>
+<div id="hora-fija"></div>
+<div id="digitos" class="aviso nevado"></div>
+<div id="indicador-mute" class="aviso nevado">Silencio</div>
+<div id="placa" class="aviso nevado"></div>
 
 <div id="guia">
-  <h2>Guía de programación <small>▲▼ elegir · OK ver · G o verde: cerrar</small></h2>
-  <table id="tabla-guia"></table>
+  <div id="ficha"><b id="ficha-titulo"></b><small id="ficha-hora"></small><span id="ficha-sinopsis"></span></div>
+  <div id="grilla"></div>
+  <div id="ayuda">Flechas: moverse. OK: ver canal<i style="background:#d22f2f"></i>Silencio<i style="background:#2c9a45"></i>Cerrar guía</div>
 </div>
 
 <div id="controles">
   <button id="subir" title="Canal siguiente">▲</button>
   <button id="bajar" title="Canal anterior">▼</button>
   <button id="boton-guia" title="Guía">☰</button>
-  <button id="mute" title="Silenciar">🔊</button>
+  <button id="mute" title="Silenciar">Mudo</button>
 </div>
 
-<div id="encender" tabindex="0">
-  📺 Apretá OK para encender la tele
-  <small>▲▼ o CH+/CH− cambian de canal · números: ir a un canal · OK: info<br>
-         G o botón verde: guía · M o botón rojo: silencio</small>
+<div id="encender">
+  <svg id="paisaje" viewBox="0 0 160 42" preserveAspectRatio="none">
+    <path fill="#0f3142" d="M0 22L5 9L10 22L16 5L23 22L29 11L35 22L42 7L49 22L56 13L62 22L70 8L77 22L84 12L90 22L98 6L105 22L112 12L118 22L126 8L133 22L140 13L146 22L152 7L160 22V42H0Z"/>
+    <path fill="#a9c9d8" d="M0 21Q30 13 70 20T160 16V42H0Z"/>
+    <path fill="#e8f1f5" d="M0 29Q45 21 90 28T160 25V42H0Z"/>
+  </svg>
+  <div class="guirnalda"></div>
+  <div id="nieve"></div>
+  <div id="presentacion">
+    <h1>Tubo TV</h1>
+    <p>Películas de Navidad que ya están al aire, como en la tele de antes. Prendé, hacé zapping y quedate con la que te guste.</p>
+    <button id="boton-encender">Encender la tele</button>
+  </div>
+  <div id="pista">Con el control: ▲▼ cambian de canal y OK abre el menú</div>
+  <div id="tele">
+    <svg viewBox="0 0 410 410">
+      <path d="M205 135L130 40M205 135L275 48" stroke="#c9d3d8" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="275" cy="48" r="8" fill="#c9d3d8"/>
+      <path fill="#ffcf5c" d="M130 12l8 18 20 2-15 13 5 20-18-11-18 11 5-20-15-13 20-2z"/>
+      <path fill="#5c1216" d="M70 370h30l-10 34H76zM310 370h30l-6 34h-14z"/>
+      <rect x="10" y="130" width="390" height="246" rx="26" fill="#b3262e"/>
+      <rect x="24" y="146" width="290" height="214" rx="30" fill="#5c1216"/>
+      <rect x="34" y="156" width="270" height="194" rx="34" fill="#12384f"/>
+      <path d="M52 178Q60 168 90 168" stroke="#5f93ad" stroke-width="5" stroke-linecap="round" fill="none"/>
+      <circle cx="357" cy="185" r="21" fill="#f4efe2"/><path d="M357 185V169" stroke="#5c1216" stroke-width="5"/>
+      <circle cx="357" cy="240" r="21" fill="#f4efe2"/><path d="M357 240L368 229" stroke="#5c1216" stroke-width="5"/>
+      <path d="M336 290h42M336 304h42M336 318h42M336 332h42" stroke="#5c1216" stroke-width="5" stroke-linecap="round"/>
+      <path fill="#eef5f8" d="M14 142Q20 118 60 124T140 120T230 124T320 119Q392 116 397 142Q392 160 376 148Q360 140 346 150Q330 162 316 146Q290 136 262 146Q246 160 232 146Q200 138 170 146Q150 158 134 146Q100 138 72 148Q56 164 42 148Q22 158 14 142Z"/>
+    </svg>
+  </div>
+</div>
+
+<div id="tubo">
+  <div class="palabra">TUBO TV</div>
+  <div class="brillo"><div class="palabra">TUBO TV</div></div>
+  <div class="linea"></div>
+  <div class="punto"></div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1"></script>
@@ -106,15 +244,43 @@ var timerDigitos = null;
 var bufferDigitos = '';
 var encendida = false;
 var guiaAbierta = false;
-var guiaSeleccion = 0;
+var menuAbierto = false;
+var solapaActual = 0;
+var panelAbierto = null;      // null, 'info' o 'ultimos'
+var panelSeleccion = 0;
+var ultimos = [];             // índices de los últimos canales vistos
+var guiaFila = 0;             // canal elegido en la guía
+var guiaMomento = 0;          // instante elegido en la guía
+var guiaDesde = 0;            // hora de la primera columna
+var timerControles = null;
 
 var SEGUNDOS_PLACA = 30;      // cuánto antes del final aparece "A continuación"
-var PROGRAMAS_EN_GUIA = 4;    // cuántos programas por canal muestra la guía
+var VENTANA_GUIA = 90 * 60;   // cuánto tiempo muestra la guía de una vez
+var MEDIA_HORA = 30 * 60;
+var FILAS_GUIA = 6;           // cuántos canales entran en pantalla
 
 function ahoraSeg() { return Date.now() / 1000; }
 
+// Hora al estilo del decodificador: 5:17p
 function hora(seg) {
-  return new Date(seg * 1000).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
+  var d = new Date(seg * 1000);
+  var m = d.getMinutes();
+  return (d.getHours() % 12 || 12) + ':' + (m < 10 ? '0' : '') + m + (d.getHours() < 12 ? 'a' : 'p');
+}
+
+function fecha(seg) {
+  var d = new Date(seg * 1000);
+  return ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'][d.getDay()] + ' ' + d.getDate() + '/' + (d.getMonth() + 1);
+}
+
+function duracionTexto(seg) {
+  var min = Math.max(1, Math.round(seg / 60));
+  var h = Math.floor(min / 60);
+  return (h ? h + 'h' : '') + (h && min % 60 ? ' ' : '') + (min % 60 ? min % 60 + 'min' : '');
+}
+
+function escapar(t) {
+  return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 }
 
 // 1. PLANIFICADOR: qué película toca en un canal en un momento dado
@@ -134,15 +300,15 @@ function planificar(canal, momento) {
            empieza: momento - pos, termina: momento - pos + actual.duracion };
 }
 
-// Programación hacia adelante: los próximos N programas de un canal
-function programacion(canal, desde, cantidad) {
+// Programas de un canal entre dos momentos
+function programacion(canal, desde, hasta) {
   var plan = planificar(canal, desde);
   var lista = [];
   var idx = plan.idx;
   var empieza = plan.empieza;
-  for (var i = 0; i < cantidad; i++) {
+  while (empieza < hasta) {
     var peli = canal.peliculas[idx];
-    lista.push({ titulo: peli.titulo, empieza: empieza, termina: empieza + peli.duracion });
+    lista.push({ peli: peli, empieza: empieza, termina: empieza + peli.duracion });
     empieza += peli.duracion;
     idx = (idx + 1) % canal.peliculas.length;
   }
@@ -173,20 +339,78 @@ function sintonizar() {
   }
 }
 
-// 3. CARTEL DE INFORMACIÓN
+// 3. BANNER, SOLAPAS Y PANEL
+var SOLAPAS = [
+  { texto: 'Info', accion: function () { alternarPanel('info'); } },
+  { texto: 'Guía', accion: abrirGuia },
+  { texto: 'Últimos 4', accion: function () { alternarPanel('ultimos'); } },
+  { texto: 'Silencio', accion: alternarMute },
+  { texto: 'Formato', accion: function () { video.classList.toggle('zoom'); } }
+];
+
 function mostrarOsd() {
   var canal = grilla.canales[canalActual];
   document.getElementById('num').textContent = canal.numero;
   document.getElementById('nombre').textContent = canal.nombre;
-  document.getElementById('ahora').textContent =
-    planActual.actual.titulo + ' (hasta las ' + hora(planActual.termina) + ')';
-  document.getElementById('despues').textContent =
-    hora(planActual.termina) + ' · ' + planActual.siguiente.titulo;
+  document.getElementById('ahora').textContent = planActual.actual.titulo;
+  document.getElementById('despues').textContent = duracionTexto(planActual.actual.duracion) +
+    ', ' + hora(planActual.termina) + ' ' + planActual.siguiente.titulo;
+  dibujarMenu();
 
   var osd = document.getElementById('osd');
   osd.classList.remove('oculto');
   clearTimeout(timerOsd);
-  timerOsd = setTimeout(function () { osd.classList.add('oculto'); }, 5000);
+  timerOsd = setTimeout(ocultarOsd, menuAbierto ? 12000 : 5000);
+}
+
+function ocultarOsd() {
+  clearTimeout(timerOsd);
+  menuAbierto = false;
+  panelAbierto = null;
+  document.getElementById('osd').classList.add('oculto');
+}
+
+function abrirMenu() {
+  menuAbierto = true;
+  solapaActual = 0;
+  mostrarOsd();
+}
+
+function alternarPanel(cual) {
+  panelAbierto = panelAbierto === cual ? null : cual;
+  panelSeleccion = 0;
+  mostrarOsd();
+}
+
+function moverSolapa(delta) {
+  solapaActual = (solapaActual + delta + SOLAPAS.length) % SOLAPAS.length;
+  panelAbierto = null;
+  mostrarOsd();
+}
+
+function dibujarMenu() {
+  document.getElementById('osd').classList.toggle('menu', menuAbierto);
+  document.getElementById('solapas').innerHTML = SOLAPAS.map(function (s, i) {
+    return '<span data-i="' + i + '"' + (i === solapaActual ? ' class="sel"' : '') + '>' + s.texto + '</span>';
+  }).join('');
+
+  var html = '';
+  if (panelAbierto === 'info') {
+    var p = planActual;
+    html = '<p>' + escapar(p.actual.titulo) + '</p>' +
+           '<p class="suave">' + hora(p.empieza) + ' a ' + hora(p.termina) + ', ' + duracionTexto(p.actual.duracion) + '</p>' +
+           (p.actual.sinopsis ? '<p>' + escapar(p.actual.sinopsis) + '</p>' : '') +
+           '<p class="suave">Después: ' + escapar(p.siguiente.titulo) + '</p>';
+  } else if (panelAbierto === 'ultimos') {
+    html = ultimos.map(function (c, i) {
+      var canal = grilla.canales[c];
+      return '<div data-i="' + i + '"' + (i === panelSeleccion ? ' class="sel"' : '') + '>' + canal.numero + ' &nbsp; ' +
+             escapar(planificar(canal, ahoraSeg()).actual.titulo) + '</div>';
+    }).join('') || '<p class="suave">Todavía no cambiaste de canal.</p>';
+  }
+  var panel = document.getElementById('panel');
+  panel.innerHTML = html;
+  panel.style.display = html ? 'block' : 'none';
 }
 
 // 4. RELOJ Y PLACA "A CONTINUACIÓN" (se actualizan cada segundo)
@@ -204,62 +428,116 @@ function actualizarPlaca() {
 
 function tic() {
   document.getElementById('reloj').textContent = hora(ahoraSeg());
+  document.getElementById('fecha').textContent = fecha(ahoraSeg());
+  var fija = document.getElementById('hora-fija');
+  fija.textContent = hora(ahoraSeg());
+  // Se corre apenas cada minuto para no dejar marca en pantallas OLED
+  var paso = new Date().getMinutes() % 4;
+  fija.style.transform = 'translate(-' + paso * 0.4 + 'rem, -' + (paso % 2) * 0.4 + 'rem)';
   actualizarPlaca();
 }
 
 // 5. GUÍA DE PROGRAMACIÓN
+function programaElegido() {
+  var p = planificar(grilla.canales[guiaFila], guiaMomento);
+  return { peli: p.actual, empieza: p.empieza, termina: p.termina };
+}
+
 function dibujarGuia() {
-  var tabla = document.getElementById('tabla-guia');
-  var ahora = ahoraSeg();
-  var html = '';
-  for (var c = 0; c < grilla.canales.length; c++) {
-    var canal = grilla.canales[c];
-    var programas = programacion(canal, ahora, PROGRAMAS_EN_GUIA);
-    html += '<tr' + (c === guiaSeleccion ? ' class="seleccionado"' : '') + '>';
-    html += '<td class="canal">' + canal.numero + ' · ' + canal.nombre + '</td>';
-    for (var i = 0; i < programas.length; i++) {
-      var p = programas[i];
-      html += '<td' + (i === 0 ? ' class="ahora"' : '') + '>' +
-              '<span class="hora">' + (i === 0 ? 'Ahora' : hora(p.empieza)) + '</span>' +
-              p.titulo + '</td>';
-    }
-    html += '</tr>';
+  var hasta = guiaDesde + VENTANA_GUIA;
+  function pct(t) { return (t - guiaDesde) / VENTANA_GUIA * 100; }
+
+  var html = '<div class="fila horas"><div class="canal">' + fecha(guiaDesde) + ', ' + hora(ahoraSeg()) + '</div><div class="tiempo">';
+  for (var t = guiaDesde; t < hasta; t += MEDIA_HORA) {
+    html += '<span style="left:' + pct(t) + '%">' + hora(t) + '</span>';
   }
-  tabla.innerHTML = html;
+  html += '</div></div>';
+
+  var primera = Math.max(0, Math.min(guiaFila - 2, grilla.canales.length - FILAS_GUIA));
+  for (var c = primera; c < Math.min(primera + FILAS_GUIA, grilla.canales.length); c++) {
+    var canal = grilla.canales[c];
+    html += '<div class="fila"><div class="canal"><b>' + canal.numero + '</b>' + escapar(canal.nombre) + '</div><div class="tiempo">';
+    programacion(canal, guiaDesde, hasta).forEach(function (p) {
+      var izq = Math.max(0, pct(p.empieza));
+      var ancho = Math.min(100, pct(p.termina)) - izq;
+      var elegido = c === guiaFila && guiaMomento >= p.empieza && guiaMomento < p.termina;
+      html += '<span class="prog' + (elegido ? ' sel' : '') + (ancho < 8 ? ' corto' : '') +
+              '" data-c="' + c + '" data-t="' + Math.max(p.empieza + 0.01, guiaDesde) +
+              '" style="left:' + izq + '%;width:' + ancho + '%">' +
+              (p.empieza < guiaDesde ? '◀ ' : '') + escapar(p.peli.titulo) + '</span>';
+    });
+    html += '</div></div>';
+  }
+  document.getElementById('grilla').innerHTML = html;
+
+  var e = programaElegido();
+  document.getElementById('ficha-titulo').textContent = e.peli.titulo;
+  document.getElementById('ficha-hora').textContent = hora(e.empieza) + ' a ' + hora(e.termina) + ', ' +
+    duracionTexto(e.peli.duracion) + ', canal ' + grilla.canales[guiaFila].numero;
+  document.getElementById('ficha-sinopsis').textContent = e.peli.sinopsis || '';
 }
 
 function abrirGuia() {
+  ocultarOsd();
   guiaAbierta = true;
-  guiaSeleccion = canalActual;
+  guiaFila = canalActual;
+  guiaMomento = ahoraSeg();
+  guiaDesde = Math.floor(guiaMomento / MEDIA_HORA) * MEDIA_HORA;
   dibujarGuia();
-  document.getElementById('guia').style.display = 'block';
+  document.body.classList.add('con-guia');
   actualizarPlaca();
 }
 
 function cerrarGuia() {
   guiaAbierta = false;
-  document.getElementById('guia').style.display = 'none';
+  document.body.classList.remove('con-guia');
   actualizarPlaca();
 }
 
-function moverSeleccionGuia(delta) {
+function moverFilaGuia(delta) {
   var n = grilla.canales.length;
-  guiaSeleccion = (guiaSeleccion + delta + n) % n;
+  guiaFila = (guiaFila + delta + n) % n;
   dibujarGuia();
 }
 
+// Pasa al programa anterior o siguiente y corre la grilla si hace falta
+function moverTiempoGuia(delta) {
+  var e = programaElegido();
+  var ahora = ahoraSeg();
+  guiaMomento = Math.max(ahora, delta > 0 ? e.termina + 0.01 : e.empieza - 0.01);
+  var inicio = Math.floor(ahora / MEDIA_HORA) * MEDIA_HORA;
+  if (guiaMomento >= guiaDesde + VENTANA_GUIA || guiaMomento < guiaDesde) {
+    guiaDesde = Math.max(inicio, Math.floor(guiaMomento / MEDIA_HORA) * MEDIA_HORA);
+  }
+  dibujarGuia();
+}
+
+function verCanalElegido() {
+  cerrarGuia();
+  ponerCanal(guiaFila);
+}
+
 // 6. ZAPPING
+function ponerCanal(indice) {
+  if (indice !== canalActual) {
+    ultimos = [canalActual].concat(ultimos.filter(function (c) {
+      return c !== canalActual && c !== indice;
+    })).slice(0, 4);
+  }
+  canalActual = indice;
+  sintonizar();
+}
+
 function cambiarCanal(delta) {
   var n = grilla.canales.length;
-  canalActual = (canalActual + delta + n) % n;
-  sintonizar();
+  panelAbierto = null;
+  ponerCanal((canalActual + delta + n) % n);
 }
 
 function irACanal(numero) {
   for (var i = 0; i < grilla.canales.length; i++) {
     if (grilla.canales[i].numero === numero) {
-      canalActual = i;
-      sintonizar();
+      ponerCanal(i);
       return;
     }
   }
@@ -283,49 +561,100 @@ function digito(d) {
 function alternarMute() {
   video.muted = !video.muted;
   document.getElementById('indicador-mute').style.display = video.muted ? 'block' : 'none';
-  document.getElementById('mute').textContent = video.muted ? '🔇' : '🔊';
+  document.getElementById('mute').textContent = video.muted ? 'Voz' : 'Mudo';
 }
 
 // 8. CONTROL REMOTO Y TECLADO
 var TECLA = {
-  OK: 13, ESC: 27, CH_MAS: 33, CH_MENOS: 34, ARRIBA: 38, ABAJO: 40,
-  G: 71, M: 77, ROJO: 403, VERDE: 404, ATRAS: 461
+  OK: 13, ESC: 27, CH_MAS: 33, CH_MENOS: 34, IZQ: 37, ARRIBA: 38, DER: 39, ABAJO: 40,
+  G: 71, M: 77, ROJO: 403, VERDE: 404, ATRAS: 461,
+  // Televisores Samsung (Tizen)
+  TIZEN_CH_MAS: 427, TIZEN_CH_MENOS: 428, TIZEN_ATRAS: 10009
 };
 
 document.addEventListener('keydown', function (e) {
   var k = e.keyCode;
+  if (k === TECLA.TIZEN_CH_MAS) k = TECLA.CH_MAS;
+  else if (k === TECLA.TIZEN_CH_MENOS) k = TECLA.CH_MENOS;
+  else if (k === TECLA.TIZEN_ATRAS) k = TECLA.ATRAS;
 
   if (!encendida) {
-    if (k === TECLA.OK) encender();
+    if (k === TECLA.OK) { encender(); e.preventDefault(); }
     return;
   }
 
-  // Con la guía abierta, las flechas mueven la selección y OK sintoniza
+  if (!grilla) return;
+
+  // Con la guía abierta, las flechas recorren la grilla y OK sintoniza
   if (guiaAbierta) {
-    if (k === TECLA.ARRIBA) { moverSeleccionGuia(-1); e.preventDefault(); }
-    else if (k === TECLA.ABAJO) { moverSeleccionGuia(1); e.preventDefault(); }
-    else if (k === TECLA.OK) {
-      canalActual = guiaSeleccion;
-      cerrarGuia();
-      sintonizar();
-      e.preventDefault();
-    }
-    else if (k === TECLA.G || k === TECLA.VERDE || k === TECLA.ATRAS || k === TECLA.ESC) {
-      cerrarGuia();
-      e.preventDefault();
-    }
+    if (k === TECLA.ARRIBA) moverFilaGuia(-1);
+    else if (k === TECLA.ABAJO) moverFilaGuia(1);
+    else if (k === TECLA.IZQ) moverTiempoGuia(-1);
+    else if (k === TECLA.DER) moverTiempoGuia(1);
+    else if (k === TECLA.OK) verCanalElegido();
+    else if (k === TECLA.M || k === TECLA.ROJO) alternarMute();
+    else if (k === TECLA.G || k === TECLA.VERDE || k === TECLA.ATRAS || k === TECLA.ESC) cerrarGuia();
+    else return;
+    e.preventDefault();
     return;
+  }
+
+  // Con el menú abierto, ◀▶ eligen solapa y OK la activa
+  if (menuAbierto) {
+    var enLista = panelAbierto === 'ultimos' && ultimos.length > 0;
+    var usada = true;
+    if (k === TECLA.IZQ) moverSolapa(-1);
+    else if (k === TECLA.DER) moverSolapa(1);
+    else if (enLista && (k === TECLA.ARRIBA || k === TECLA.ABAJO)) {
+      panelSeleccion = (panelSeleccion + (k === TECLA.ABAJO ? 1 : -1) + ultimos.length) % ultimos.length;
+      mostrarOsd();
+    }
+    else if (k === TECLA.OK && enLista) elegirUltimo(panelSeleccion);
+    else if (k === TECLA.OK) { SOLAPAS[solapaActual].accion(); }
+    else if (k === TECLA.ATRAS || k === TECLA.ESC) ocultarOsd();
+    else usada = false;
+    if (usada) { e.preventDefault(); return; }
   }
 
   if (k === TECLA.ARRIBA || k === TECLA.CH_MAS) { cambiarCanal(1); e.preventDefault(); }
   else if (k === TECLA.ABAJO || k === TECLA.CH_MENOS) { cambiarCanal(-1); e.preventDefault(); }
   else if (k === TECLA.M || k === TECLA.ROJO) { alternarMute(); }
   else if (k === TECLA.G || k === TECLA.VERDE) { abrirGuia(); e.preventDefault(); }
-  else if (k === TECLA.OK) { mostrarOsd(); e.preventDefault(); }
+  else if (k === TECLA.OK) { abrirMenu(); e.preventDefault(); }
   else if (k >= 48 && k <= 57) { digito(k - 48); }
   else if (k >= 96 && k <= 105) { digito(k - 96); }
 });
 
+function elegirUltimo(i) {
+  panelAbierto = null;
+  menuAbierto = false;
+  ponerCanal(ultimos[i]);
+}
+
+document.getElementById('solapas').onclick = function (e) {
+  if (!e.target.dataset.i) return;
+  var i = Number(e.target.dataset.i);
+  if (i !== solapaActual) moverSolapa(i - solapaActual);
+  SOLAPAS[i].accion();
+};
+document.getElementById('panel').onclick = function (e) {
+  if (e.target.dataset.i) elegirUltimo(Number(e.target.dataset.i));
+};
+// En la guía, el primer clic elige y el segundo sintoniza
+document.getElementById('grilla').onclick = function (e) {
+  if (!e.target.dataset.t) return;
+  if (e.target.classList.contains('sel')) { verCanalElegido(); return; }
+  guiaFila = Number(e.target.dataset.c);
+  guiaMomento = Number(e.target.dataset.t);
+  dibujarGuia();
+};
+document.addEventListener('mousemove', function () {
+  var controles = document.getElementById('controles');
+  controles.classList.add('visible');
+  clearTimeout(timerControles);
+  timerControles = setTimeout(function () { controles.classList.remove('visible'); }, 3000);
+});
+video.onclick = function () { if (encendida && grilla && !guiaAbierta) abrirMenu(); };
 document.getElementById('subir').onclick = function () { cambiarCanal(1); };
 document.getElementById('bajar').onclick = function () { cambiarCanal(-1); };
 document.getElementById('mute').onclick = alternarMute;
@@ -334,26 +663,97 @@ document.getElementById('boton-guia').onclick = function () {
 };
 video.addEventListener('ended', sintonizar);
 
-// 9. ENCENDER
+// 9. NAVIDAD E INICIO
+// Guirnalda: un cable y dos grupos de luces que titilan alternados
+function colgarGuirnaldas() {
+  var colores = ['#ff4b4b', '#ffcf5c', '#4fd07a', '#4db8ff'];
+  var cable = 'M0 .4', grupos = ['', ''];
+  for (var i = 0; i < 10; i++) {
+    cable += 'q5 2 10 0';
+    for (var j = 0; j < 4; j++) {
+      var n = i * 4 + j;
+      var t = (j + 0.5) / 4;
+      var x = i * 10 + t * 10;
+      var y = 0.4 + 4 * t * (1 - t);   // altura del cable en ese punto
+      var color = colores[n % 4];
+      grupos[n % 2] += '<circle cx="' + x + '" cy="' + (y + 0.6) + '" r="1" fill="' + color + '" opacity=".25"/>' +
+        '<ellipse cx="' + x + '" cy="' + (y + 0.6) + '" rx=".32" ry=".5" fill="' + color + '"/>';
+    }
+  }
+  var abre = 'viewBox="0 0 100 3"';
+  var html = '<svg ' + abre + '><path d="' + cable + '" fill="none" stroke="#2f5a41" stroke-width=".18"/></svg>' +
+             '<svg class="luz" ' + abre + '>' + grupos[0] + '</svg><svg class="luz" ' + abre + '>' + grupos[1] + '</svg>';
+  var lugares = document.querySelectorAll('.guirnalda');
+  for (var g = 0; g < lugares.length; g++) lugares[g].innerHTML = html;
+}
+
+function nevar() {
+  var html = '';
+  for (var i = 0; i < 24; i++) {
+    var tam = 0.3 + Math.random() * 0.5;
+    var dura = 9 + Math.random() * 9;
+    html += '<div class="copo" style="left:' + (Math.random() * 100 - 4) + '%;width:' + tam + 'rem;height:' + tam +
+            'rem;opacity:' + (0.4 + Math.random() * 0.5) + ';animation-duration:' + dura +
+            's;animation-delay:-' + Math.random() * dura + 's"></div>';
+  }
+  document.getElementById('nieve').innerHTML = html;
+}
+
+function cargarGrilla() {
+  var pedido = new XMLHttpRequest();
+  pedido.open('GET', 'canales.json');
+  pedido.onload = function () {
+    try { grilla = JSON.parse(pedido.responseText); } catch (e) { pedido.onerror(); return; }
+    tic();
+    setInterval(tic, 1000);
+    if (encendida) sintonizar();
+  };
+  pedido.onerror = function () {
+    var pista = document.getElementById('pista');
+    if (pista) pista.textContent = 'No se pudo cargar la programación. Recargá la página.';
+  };
+  pedido.send();
+}
+
+// 10. ENCENDER
+function animarTubo() {
+  var tubo = document.getElementById('tubo');
+  tubo.style.display = 'block';
+
+  // La palabra queda al menos 3,2 s y como mucho 7 s si el video tarda
+  var empezo = Date.now();
+  var espera = setInterval(function () {
+    var paso = Date.now() - empezo;
+    if (paso < 3200 || (paso < 7000 && (video.paused || video.readyState < 3))) return;
+    clearInterval(espera);
+    tubo.classList.add('listo');
+    if (planActual && !guiaAbierta && !menuAbierto) mostrarOsd();
+    setTimeout(function () {
+      tubo.parentNode.removeChild(tubo);
+    }, 1200);
+  }, 100);
+}
+
 function encender() {
   if (encendida) return;
   encendida = true;
-  document.getElementById('encender').remove();
-  var raiz = document.documentElement;
-  if (raiz.requestFullscreen) raiz.requestFullscreen().catch(function () {});
+  var inicio = document.getElementById('encender');
+  inicio.parentNode.removeChild(inicio);
+  animarTubo();
 
-  fetch('canales.json')
-    .then(function (r) { return r.json(); })
-    .then(function (datos) {
-      grilla = datos;
-      sintonizar();
-      tic();
-      setInterval(tic, 1000);
-    });
+  var raiz = document.documentElement;
+  if (raiz.requestFullscreen) {
+    var promesa = raiz.requestFullscreen();
+    if (promesa && promesa.catch) promesa.catch(function () {});
+  }
+  if (grilla) sintonizar();
 }
 
+colgarGuirnaldas();
+nevar();
+cargarGrilla();
 document.getElementById('encender').onclick = encender;
-document.getElementById('encender').focus();
+document.getElementById('boton-encender').focus();
 </script>
 </body>
 </html>
