@@ -171,6 +171,16 @@
   .tactil #ayuda .boton { display: inline-block; padding: 1rem 2rem 1rem 0; }
   .tactil #ayuda .boton i { margin-left: 0; }
 
+  /* Gesto que enseña a cambiar de canal, al encender */
+  #gesto { position: fixed; left: 50%; bottom: 9rem; width: 34rem; margin-left: -17rem; padding: 1.6rem 1rem; z-index: 3;
+           text-align: center; font-size: 1.8rem; color: #fff; background: rgba(8,9,10,.8); border-radius: 1.2rem;
+           opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .4s, visibility .4s; }
+  #gesto.visible { opacity: 1; visibility: visible; }
+  #gesto svg { display: block; width: 7rem; height: 11rem; margin: 0 auto .8rem; overflow: visible; }
+  #gesto .mano { animation: deslizar 1.8s ease-in-out infinite; }
+  @keyframes deslizar { 0% { transform: translateY(34px); opacity: 0; } 20% { transform: translateY(34px); opacity: 1; }
+                        70% { transform: translateY(-14px); opacity: 1; } 90%, 100% { transform: translateY(-14px); opacity: 0; } }
+
   /* Celular acostado */
   @media (max-height: 500px) and (min-aspect-ratio: 1/1) {
     html { font-size: 2.2vh; }
@@ -243,6 +253,15 @@
 <div id="digitos" class="aviso nevado"></div>
 <div id="indicador-mute" class="aviso nevado">Silencio</div>
 <div id="placa" class="aviso nevado"></div>
+
+<div id="gesto">
+  <svg viewBox="0 0 70 110">
+    <path d="M35 6V60M25 16L35 5L45 16" fill="none" stroke="#36a6e2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path class="mano" fill="#f4efe2" stroke="#15171a" stroke-width="2.5" stroke-linejoin="round"
+          d="M29 34a6 6 0 0 1 12 0V54a5 5 0 0 1 9 2a5 5 0 0 1 8 3a4.5 4.5 0 0 1 7 4V76Q65 94 47 94H40Q30 94 24 84L13 67a5 5 0 0 1 8-6L29 68Z"/>
+  </svg>
+  Deslizá para cambiar de canal
+</div>
 
 <div id="guia">
   <div id="ficha"><b id="ficha-titulo"></b><small id="ficha-hora"></small><span id="ficha-sinopsis"></span></div>
@@ -441,6 +460,7 @@ function ocultarOsd() {
 }
 
 function abrirMenu() {
+  ocultarGesto();
   menuAbierto = true;
   solapaActual = 0;
   mostrarOsd();
@@ -753,6 +773,20 @@ document.getElementById('guia-mute').onclick = alternarMute;
 document.getElementById('guia-cerrar').onclick = cerrarGuia;
 window.addEventListener('resize', function () { if (guiaAbierta) dibujarGuia(); });
 
+// Enseña el gesto al encender, hasta que la persona lo haga una vez
+var timerGesto = null;
+function mostrarGesto() {
+  var aprendido = false;
+  try { aprendido = localStorage.getItem('sabeDeslizar') === 'si'; } catch (e) {}
+  if (!tactil || aprendido || guiaAbierta || menuAbierto) return;
+  document.getElementById('gesto').className = 'visible';
+  timerGesto = setTimeout(ocultarGesto, 7000);
+}
+function ocultarGesto() {
+  clearTimeout(timerGesto);
+  document.getElementById('gesto').className = '';
+}
+
 // Deslizar el dedo hacia arriba o abajo cambia de canal
 var toque = null;
 document.addEventListener('touchstart', function (e) {
@@ -763,7 +797,11 @@ document.addEventListener('touchend', function (e) {
   var dx = e.changedTouches[0].clientX - toque.x;
   var dy = e.changedTouches[0].clientY - toque.y;
   toque = null;
-  if (Math.abs(dy) > 50 && Math.abs(dy) > Math.abs(dx) * 1.5) cambiarCanal(dy < 0 ? 1 : -1);
+  if (Math.abs(dy) > 50 && Math.abs(dy) > Math.abs(dx) * 1.5) {
+    ocultarGesto();
+    try { localStorage.setItem('sabeDeslizar', 'si'); } catch (err) {}
+    cambiarCanal(dy < 0 ? 1 : -1);
+  }
 });
 document.getElementById('subir').onclick = function () { cambiarCanal(1); };
 document.getElementById('bajar').onclick = function () { cambiarCanal(-1); };
@@ -840,6 +878,7 @@ function animarTubo() {
     if (planActual && !guiaAbierta && !menuAbierto) mostrarOsd();
     setTimeout(function () {
       tubo.parentNode.removeChild(tubo);
+      mostrarGesto();
     }, 1200);
   }, 100);
 }
