@@ -1,0 +1,17 @@
+[
+  {"titulo": "Jingle All the Way", "carpeta": "jingle"},
+  {"titulo": "El Grinch", "carpeta": "grinch-2000"},
+  {"titulo": "Mi pobre angelito", "carpeta": "home-alone"},
+  {"titulo": "Mi pobre angelito 2", "carpeta": "home-alone-2"},
+  {"titulo": "Harry Potter y la piedra filosofal", "carpeta": "harry-potter"},
+  {"titulo": "Una Navidad de locos", "carpeta": "kranks"},
+  {"titulo": "Realmente amor", "carpeta": "love-actually"},
+  {"titulo": "Elf", "carpeta": "elf"},
+  {"titulo": "El extraño mundo de Jack", "carpeta": "jack"},
+  {"titulo": "El Expreso Polar", "carpeta": "expreso-polar"},
+  {"titulo": "El Grinch (2018)", "carpeta": "grinch-2018"},
+  {"titulo": "Shrek the Halls", "carpeta": "shrek"},
+  {"titulo": "Santa Cláusula", "carpeta": "santa-clause"},
+  {"titulo": "Klaus", "carpeta": "klaus"},
+  {"titulo": "Scrooged", "carpeta": "scrooged"}
+]
