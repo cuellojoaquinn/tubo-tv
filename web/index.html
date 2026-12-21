@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Canales navideños</title>
+<title>TuboTV</title>
 <link rel="icon" type="image/png" sizes="192x192" href="icono.png">
 <link rel="icon" type="image/svg+xml" href="icono.svg">
 <link rel="apple-touch-icon" href="icono.png">
@@ -57,6 +57,8 @@
              font-size: 3.4rem; }
   #indicador-mute { left: 4rem; bottom: 3rem; padding: 0.8rem 1.6rem;
                     font-size: 1.7rem; }
+  .aviso { pointer-events: none; }
+  body.con-guia #indicador-mute { bottom: 7.5rem; }
   #placa { right: 4rem; bottom: 7.5rem; padding: 1rem 2rem;
            font-size: 1.8rem; }
 
@@ -161,6 +163,65 @@
     .guirnalda .luz { animation: none; }
     #tubo .brillo, #tubo .linea, #tubo .punto { display: none; }
   }
+
+  /* ---- Celulares y tablets. Nada de esto se aplica en una tele ---- */
+  .tactil body { touch-action: none; overscroll-behavior: none; -webkit-tap-highlight-color: transparent; }
+  .tactil #controles, .tactil #ayuda .flechas { display: none; }
+  .tactil #ayuda { font-size: 1.8rem; }
+  .tactil #ayuda .boton { display: inline-block; padding: 1rem 2rem 1rem 0; }
+  .tactil #ayuda .boton i { margin-left: 0; }
+
+  /* Celular acostado */
+  @media (max-height: 500px) and (min-aspect-ratio: 1/1) {
+    html { font-size: 2.2vh; }
+    #presentacion { bottom: 13rem; }
+    #presentacion h1 { font-size: 6rem; }
+    #tele { width: 34rem; height: 34rem; }
+    #paisaje { height: 20rem; }
+  }
+
+  /* Pantalla parada */
+  @media (max-aspect-ratio: 1/1) {
+    html { font-size: 1.4vw; }
+    .guirnalda { height: 3rem; overflow: hidden; }
+    .guirnalda svg { width: 200%; }
+
+    #cabecera { height: 16rem; }
+    #cabecera > div { top: 2.2rem; }
+    #cabecera .canal { left: 4%; }
+    #cabecera .reloj { left: auto; right: 4%; }
+    #cabecera .marca { top: 2.4rem; right: 14rem; }
+    #cabecera .peli { left: 4%; right: 4%; top: 7.8rem; }
+    #cabecera .guirnalda { top: 13rem; }
+    #solapas { height: 5.6rem; }
+    #solapas span { font-size: 1.7rem; }
+    #panel { width: 100%; }
+    #panel div { padding: 1.5rem 2rem; }
+    #placa { left: 4rem; white-space: normal; }
+
+    body.con-guia video { left: 0; right: 0; top: 0; width: 100%; height: 56.25vw; border: 0; }
+    #ficha { display: none; }
+    #grilla { left: 0; right: 0; top: 56.25vw; bottom: 7rem; overflow-y: auto; touch-action: pan-y; }
+    #ayuda { bottom: 1rem; }
+    .en-lista { padding: 1.5rem 4%; border-bottom: .1rem solid #2b2d31; cursor: pointer; line-height: 1.5; }
+    .en-lista * { pointer-events: none; }
+    .en-lista small { display: block; font-size: 1.5rem; color: #969696; }
+    .en-lista b { display: block; font-weight: 400; font-size: 2rem; }
+    .en-lista.sel small { color: #e3f2fb; }
+
+    #encender { display: flex; flex-direction: column; align-items: center; justify-content: space-around;
+                padding: 4rem 4rem 13rem; }
+    #tele { position: relative; order: 1; right: auto; bottom: auto; flex: none; width: 36vh; height: 36vh; max-width: 80vw; max-height: 80vw; }
+    #presentacion { order: 2; left: auto; bottom: auto; position: relative; width: 100%; max-width: 44rem; text-align: center; }
+    #presentacion h1 { font-size: 6.4rem; }
+    #presentacion p { margin: 1.4rem 0 2.2rem; }
+    #paisaje { height: 15rem; }
+    #pista { left: 4rem; right: 4rem; bottom: 2.4rem; text-align: center; line-height: 1.4; }
+
+    #tubo .palabra { font-size: 7.4rem; }
+    #tubo .linea { width: 42rem; margin-left: -21rem; }
+  }
+  @media (max-aspect-ratio: 1/1) and (max-width: 600px) { html { font-size: 2.2vw; } }
 </style>
 </head>
 <body>
@@ -186,7 +247,7 @@
 <div id="guia">
   <div id="ficha"><b id="ficha-titulo"></b><small id="ficha-hora"></small><span id="ficha-sinopsis"></span></div>
   <div id="grilla"></div>
-  <div id="ayuda">Flechas: moverse. OK: ver canal<i style="background:#d22f2f"></i>Silencio<i style="background:#2c9a45"></i>Cerrar guía</div>
+  <div id="ayuda"><span class="flechas">Flechas: moverse. OK: ver canal</span><span class="boton" id="guia-mute"><i style="background:#d22f2f"></i>Silencio</span><span class="boton" id="guia-cerrar"><i style="background:#2c9a45"></i>Cerrar guía</span></div>
 </div>
 
 <div id="controles">
@@ -261,6 +322,12 @@ var SEGUNDOS_PLACA = 30;      // cuánto antes del final aparece "A continuació
 var VENTANA_GUIA = 90 * 60;   // cuánto tiempo muestra la guía de una vez
 var MEDIA_HORA = 30 * 60;
 var FILAS_GUIA = 6;           // cuántos canales entran en pantalla
+
+// Celular o tablet. Algunas teles también dicen tener pantalla táctil, por eso se descartan
+var tactil = 'ontouchstart' in window && !/Web0S|webOS|Tizen|SmartTV|SMART-TV|HbbTV|GoogleTV|Android TV|BRAVIA|AFT/i.test(navigator.userAgent);
+if (tactil) document.documentElement.className = 'tactil';
+
+function pantallaParada() { return window.innerHeight >= window.innerWidth; }
 
 function ahoraSeg() { return Date.now() / 1000; }
 
@@ -446,7 +513,19 @@ function programaElegido() {
   return { peli: p.actual, empieza: p.empieza, termina: p.termina };
 }
 
+// En pantallas paradas la guía es una lista: qué hay ahora y qué sigue en cada canal
+function dibujarGuiaLista() {
+  document.getElementById('grilla').innerHTML = grilla.canales.map(function (canal, c) {
+    var p = planificar(canal, ahoraSeg());
+    return '<div class="en-lista' + (c === guiaFila ? ' sel' : '') + '" data-lista="' + c + '">' +
+      '<small>' + canal.numero + ' &nbsp;' + escapar(canal.nombre) + '</small>' +
+      '<b>' + escapar(p.actual.titulo) + '</b>' +
+      '<small>' + hora(p.termina) + ' ' + escapar(p.siguiente.titulo) + '</small></div>';
+  }).join('');
+}
+
 function dibujarGuia() {
+  if (pantallaParada()) { dibujarGuiaLista(); return; }
   var hasta = guiaDesde + VENTANA_GUIA;
   function pct(t) { return (t - guiaDesde) / VENTANA_GUIA * 100; }
 
@@ -456,8 +535,10 @@ function dibujarGuia() {
   }
   html += '</div></div>';
 
-  var primera = Math.max(0, Math.min(guiaFila - 2, grilla.canales.length - FILAS_GUIA));
-  for (var c = primera; c < Math.min(primera + FILAS_GUIA, grilla.canales.length); c++) {
+  var rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+  var filas = Math.max(2, Math.min(FILAS_GUIA, Math.floor((window.innerHeight / rem - 25) / 4.9)));
+  var primera = Math.max(0, Math.min(guiaFila - 2, grilla.canales.length - filas));
+  for (var c = primera; c < Math.min(primera + filas, grilla.canales.length); c++) {
     var canal = grilla.canales[c];
     html += '<div class="fila"><div class="canal"><b>' + canal.numero + '</b>' + escapar(canal.nombre) + '</div><div class="tiempo">';
     programacion(canal, guiaDesde, hasta).forEach(function (p) {
@@ -645,6 +726,11 @@ document.getElementById('panel').onclick = function (e) {
 };
 // En la guía, el primer clic elige y el segundo sintoniza
 document.getElementById('grilla').onclick = function (e) {
+  if (e.target.dataset.lista) {
+    guiaFila = Number(e.target.dataset.lista);
+    verCanalElegido();
+    return;
+  }
   if (!e.target.dataset.t) return;
   if (e.target.classList.contains('sel')) { verCanalElegido(); return; }
   guiaFila = Number(e.target.dataset.c);
@@ -657,7 +743,28 @@ document.addEventListener('mousemove', function () {
   clearTimeout(timerControles);
   timerControles = setTimeout(function () { controles.classList.remove('visible'); }, 3000);
 });
-video.onclick = function () { if (encendida && grilla && !guiaAbierta) abrirMenu(); };
+video.onclick = function () {
+  if (!encendida || !grilla) return;
+  if (guiaAbierta) cerrarGuia();
+  else if (menuAbierto) ocultarOsd();
+  else abrirMenu();
+};
+document.getElementById('guia-mute').onclick = alternarMute;
+document.getElementById('guia-cerrar').onclick = cerrarGuia;
+window.addEventListener('resize', function () { if (guiaAbierta) dibujarGuia(); });
+
+// Deslizar el dedo hacia arriba o abajo cambia de canal
+var toque = null;
+document.addEventListener('touchstart', function (e) {
+  toque = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+});
+document.addEventListener('touchend', function (e) {
+  if (!toque || !encendida || !grilla || guiaAbierta) return;
+  var dx = e.changedTouches[0].clientX - toque.x;
+  var dy = e.changedTouches[0].clientY - toque.y;
+  toque = null;
+  if (Math.abs(dy) > 50 && Math.abs(dy) > Math.abs(dx) * 1.5) cambiarCanal(dy < 0 ? 1 : -1);
+});
 document.getElementById('subir').onclick = function () { cambiarCanal(1); };
 document.getElementById('bajar').onclick = function () { cambiarCanal(-1); };
 document.getElementById('mute').onclick = alternarMute;
@@ -752,6 +859,9 @@ function encender() {
   if (grilla) sintonizar();
 }
 
+if (tactil) {
+  document.getElementById('pista').textContent = 'Deslizá arriba o abajo para cambiar de canal. Tocá la pantalla para ver el menú.';
+}
 colgarGuirnaldas();
 nevar();
 cargarGrilla();
