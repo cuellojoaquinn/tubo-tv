@@ -40,15 +40,14 @@
   #osd.menu #solapas { display: flex; }
   #solapas span { flex: auto; display: flex; align-items: center; justify-content: center; cursor: pointer;
                   font-size: 1.8rem; background: linear-gradient(#2b2d31, #15171a); border-right: 0.1rem solid #000; }
-  #solapas .sel, #panel .sel, #grilla .sel { background: linear-gradient(#36a6e2, #0a5488); color: #fff; }
+  #solapas .sel, #grilla .sel { background: linear-gradient(#36a6e2, #0a5488); color: #fff; }
 
-  /* Panel que se despliega debajo de las solapas (Info y Últimos 4) */
+  /* Panel que se despliega debajo de las solapas (Info) */
   #panel { display: none; width: 56rem; background: rgba(8,9,10,.94); font-size: 1.7rem; }
   #panel p { margin: 0; padding: 0.6rem 2rem; line-height: 1.4; }
   #panel p:first-child { padding-top: 1.4rem; }
   #panel p:last-child { padding-bottom: 1.6rem; }
   #panel .suave { color: #969696; }
-  #panel div { padding: 1rem 2rem; border-bottom: 0.1rem solid #000; cursor: pointer; }
 
   /* Avisos: número tipeado, silencio y "A continuación" */
   .aviso { position: fixed; display: none; background: linear-gradient(#232323, #0c0d0e 55%, #000); border: 0.1rem solid #3a3d42;
@@ -206,7 +205,6 @@
     #solapas { height: 5.6rem; }
     #solapas span { font-size: 1.7rem; }
     #panel { width: 100%; }
-    #panel div { padding: 1.5rem 2rem; }
     #placa { left: 4rem; white-space: normal; }
 
     body.con-guia video { left: 0; right: 0; top: 0; width: 100%; height: 56.25vw; border: 0; }
@@ -329,9 +327,7 @@ var encendida = false;
 var guiaAbierta = false;
 var menuAbierto = false;
 var solapaActual = 0;
-var panelAbierto = null;      // null, 'info' o 'ultimos'
-var panelSeleccion = 0;
-var ultimos = [];             // índices de los últimos canales vistos
+var panelAbierto = null;      // null o 'info'
 var guiaFila = 0;             // canal elegido en la guía
 var guiaMomento = 0;          // instante elegido en la guía
 var guiaDesde = 0;            // hora de la primera columna
@@ -432,7 +428,6 @@ function sintonizar() {
 var SOLAPAS = [
   { texto: 'Info', accion: function () { alternarPanel('info'); } },
   { texto: 'Guía', accion: abrirGuia },
-  { texto: 'Últimos 4', accion: function () { alternarPanel('ultimos'); } },
   { texto: 'Silencio', accion: alternarMute },
   { texto: 'Formato', accion: function () { video.classList.toggle('zoom'); } }
 ];
@@ -468,7 +463,6 @@ function abrirMenu() {
 
 function alternarPanel(cual) {
   panelAbierto = panelAbierto === cual ? null : cual;
-  panelSeleccion = 0;
   mostrarOsd();
 }
 
@@ -491,12 +485,6 @@ function dibujarMenu() {
            '<p class="suave">' + hora(p.empieza) + ' a ' + hora(p.termina) + ', ' + duracionTexto(p.actual.duracion) + '</p>' +
            (p.actual.sinopsis ? '<p>' + escapar(p.actual.sinopsis) + '</p>' : '') +
            '<p class="suave">Después: ' + escapar(p.siguiente.titulo) + '</p>';
-  } else if (panelAbierto === 'ultimos') {
-    html = ultimos.map(function (c, i) {
-      var canal = grilla.canales[c];
-      return '<div data-i="' + i + '"' + (i === panelSeleccion ? ' class="sel"' : '') + '>' + canal.numero + ' &nbsp; ' +
-             escapar(planificar(canal, ahoraSeg()).actual.titulo) + '</div>';
-    }).join('') || '<p class="suave">Todavía no cambiaste de canal.</p>';
   }
   var panel = document.getElementById('panel');
   panel.innerHTML = html;
@@ -623,11 +611,6 @@ function verCanalElegido() {
 
 // 6. ZAPPING
 function ponerCanal(indice) {
-  if (indice !== canalActual) {
-    ultimos = [canalActual].concat(ultimos.filter(function (c) {
-      return c !== canalActual && c !== indice;
-    })).slice(0, 4);
-  }
   canalActual = indice;
   sintonizar();
 }
@@ -705,15 +688,9 @@ document.addEventListener('keydown', function (e) {
 
   // Con el menú abierto, ◀▶ eligen solapa y OK la activa
   if (menuAbierto) {
-    var enLista = panelAbierto === 'ultimos' && ultimos.length > 0;
     var usada = true;
     if (k === TECLA.IZQ) moverSolapa(-1);
     else if (k === TECLA.DER) moverSolapa(1);
-    else if (enLista && (k === TECLA.ARRIBA || k === TECLA.ABAJO)) {
-      panelSeleccion = (panelSeleccion + (k === TECLA.ABAJO ? 1 : -1) + ultimos.length) % ultimos.length;
-      mostrarOsd();
-    }
-    else if (k === TECLA.OK && enLista) elegirUltimo(panelSeleccion);
     else if (k === TECLA.OK) { SOLAPAS[solapaActual].accion(); }
     else if (k === TECLA.ATRAS || k === TECLA.ESC) ocultarOsd();
     else usada = false;
@@ -729,20 +706,11 @@ document.addEventListener('keydown', function (e) {
   else if (k >= 96 && k <= 105) { digito(k - 96); }
 });
 
-function elegirUltimo(i) {
-  panelAbierto = null;
-  menuAbierto = false;
-  ponerCanal(ultimos[i]);
-}
-
 document.getElementById('solapas').onclick = function (e) {
   if (!e.target.dataset.i) return;
   var i = Number(e.target.dataset.i);
   if (i !== solapaActual) moverSolapa(i - solapaActual);
   SOLAPAS[i].accion();
-};
-document.getElementById('panel').onclick = function (e) {
-  if (e.target.dataset.i) elegirUltimo(Number(e.target.dataset.i));
 };
 // En la guía, el primer clic elige y el segundo sintoniza
 document.getElementById('grilla').onclick = function (e) {
