@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 430">
+  <defs>
+    <linearGradient id="mueble" x2="0" y2="1"><stop stop-color="#d3434a"/><stop offset=".12" stop-color="#b92b33"/><stop offset="1" stop-color="#7d151d"/></linearGradient>
+    <linearGradient id="frente" x2="0" y2="1"><stop stop-color="#1d1518"/><stop offset="1" stop-color="#33242a"/></linearGradient>
+    <radialGradient id="vidrio" cx=".5" cy=".42" r=".75"><stop stop-color="#3b6f88"/><stop offset=".55" stop-color="#173b4e"/><stop offset="1" stop-color="#071821"/></radialGradient>
+    <linearGradient id="reflejo" x2=".7" y2="1"><stop stop-color="#fff" stop-opacity=".34"/><stop offset=".6" stop-color="#fff" stop-opacity=".04"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <linearGradient id="metal" x2="1"><stop stop-color="#8d989e"/><stop offset=".45" stop-color="#f3f6f7"/><stop offset="1" stop-color="#7c878d"/></linearGradient>
+    <linearGradient id="panel" x2="0" y2="1"><stop stop-color="#f4ead6"/><stop offset="1" stop-color="#cdbf9f"/></linearGradient>
+    <radialGradient id="perilla" cx=".38" cy=".3" r=".8"><stop stop-color="#6b5a5c"/><stop offset="1" stop-color="#1d1518"/></radialGradient>
+    <linearGradient id="madera" x2="1"><stop stop-color="#8a5a34"/><stop offset="1" stop-color="#4c2d17"/></linearGradient>
+    <linearGradient id="nieve" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#c3d9e4"/></linearGradient>
+    <radialGradient id="sombra"><stop stop-color="#0b2434" stop-opacity=".5"/><stop offset="1" stop-color="#0b2434" stop-opacity="0"/></radialGradient>
+  </defs>
+  <ellipse cx="240" cy="412" rx="225" ry="16" fill="url(#sombra)"/>
+  <path fill="url(#madera)" d="M92 364h24l-16 48h-9zM364 364h24l1 48h-9z"/>
+  <path fill="#d9b25c" d="M93 401h11l-4 11h-9zM377 401h12v11h-9z"/>
+  <path d="M232 112L150 26M248 112L326 34" stroke="url(#metal)" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="326" cy="34" r="5.5" fill="#f3f6f7"/>
+  <path fill="#f2c14e" d="M150 6l5.6 12.5 13.6 1.5-10.2 9.1 2.9 13.4-11.9-6.8-11.9 6.8 2.9-13.4-10.2-9.1 13.6-1.5z"/>
+  <path fill="#2b1d21" d="M208 122a32 20 0 0 1 64 0z"/>
+  <rect x="16" y="118" width="448" height="252" rx="30" fill="url(#mueble)"/>
+  <rect x="17.5" y="119.5" width="445" height="249" rx="28.5" fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="2"/>
+  <rect x="32" y="136" width="416" height="216" rx="20" fill="url(#frente)"/>
+  <path d="M62 154Q190 144 318 154Q334 156 336 172Q342 244 336 316Q334 332 318 334Q190 344 62 334Q46 332 44 316Q38 244 44 172Q46 156 62 154Z" fill="url(#metal)"/>
+  <path id="v" d="M66 160Q190 150 314 160Q328 162 330 176Q336 244 330 312Q328 326 314 328Q190 338 66 328Q52 326 50 312Q44 244 50 176Q52 162 66 160Z" fill="url(#vidrio)" stroke="#050d12" stroke-width="4"/>
+  <path d="M70 167Q150 160 232 161Q196 240 92 318Q74 320 62 312Q52 240 58 178Q60 168 70 167Z" fill="url(#reflejo)"/>
+  <rect x="352" y="150" width="82" height="188" rx="12" fill="url(#panel)"/>
+  <g stroke="#7a6a4c" stroke-width="2" stroke-linecap="round"><path d="M393 160v5M372 167l3 4M414 167l-3 4M365 186h5M416 186h5M393 218v4M374 224l3 3M412 224l-3 3"/></g>
+  <circle cx="393" cy="188" r="18" fill="url(#perilla)"/><circle cx="393" cy="242" r="15" fill="url(#perilla)"/>
+  <path d="M393 187V174M393 242L402 233" stroke="#f4ead6" stroke-width="3" stroke-linecap="round"/>
+  <path d="M368 276h50M368 286h50M368 296h50M368 306h50M368 316h50" stroke="#7a6a4c" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="393" cy="328" r="2.8" fill="#d8363c"/>
+  <path fill="url(#nieve)" d="M18 138Q20 110 58 108Q120 98 180 104Q240 96 300 104Q370 97 424 107Q462 110 463 138Q452 148 440 136Q424 126 408 134Q392 150 374 134Q340 124 300 130Q284 140 268 131Q220 122 176 131Q156 148 138 133Q104 124 74 133Q58 154 42 136Q28 148 18 138Z"/>
+</svg>
