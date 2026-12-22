@@ -6,7 +6,10 @@
 <title>TuboTV</title>
 <link rel="icon" type="image/png" sizes="192x192" href="icono.png">
 <link rel="icon" type="image/svg+xml" href="icono.svg">
-<link rel="apple-touch-icon" href="icono.png">
+<link rel="apple-touch-icon" href="icono-app.png">
+<meta name="theme-color" content="#0a1c30">
+<meta name="description" content="Canales con películas de Navidad las 24 horas, como en la tele de antes.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=PT+Sans+Caption:wght@400;700&display=swap">
 <style>
   /* 1rem = 1% del ancho de una pantalla 16:9. Sin variables CSS, para navegadores de TV viejos */
@@ -26,13 +29,14 @@
   #cabecera > div { position: absolute; top: 3.2rem; line-height: 1.25; white-space: nowrap; }
   #cabecera b { display: block; font-weight: 400; font-size: 2.1rem; }
   #cabecera small { display: block; font-size: 1.5rem; color: #969696; }
-  #cabecera .canal { left: 7.7%; }
+  #cabecera .canal { left: 7.7%; width: 22.5%; }
+  #cabecera .canal * { overflow: hidden; text-overflow: ellipsis; }
   #cabecera .peli { left: 31.7%; right: 24%; }
   #cabecera .peli * { overflow: hidden; text-overflow: ellipsis; }
   #cabecera .reloj { left: 86.4%; }
   #cabecera .reloj small { color: #dcdcdc; }
   #cabecera .marca { right: 14.6%; top: 3.3rem; padding: 0.7rem 0.6rem;
-                     font-size: 1.5rem; color: #fff; background: linear-gradient(#36a6e2, #0a5488); }
+                     font-size: 1.5rem; color: #fff; background: linear-gradient(#d0343c, #951820); }
 
   /* Solapas: aparecen con OK */
   #solapas { display: none; height: 3.7rem;
@@ -40,7 +44,7 @@
   #osd.menu #solapas { display: flex; }
   #solapas span { flex: auto; display: flex; align-items: center; justify-content: center; cursor: pointer;
                   font-size: 1.8rem; background: linear-gradient(#2b2d31, #15171a); border-right: 0.1rem solid #000; }
-  #solapas .sel, #grilla .sel { background: linear-gradient(#36a6e2, #0a5488); color: #fff; }
+  #solapas .sel, #grilla .sel { background: linear-gradient(#d0343c, #951820); color: #fff; }
 
   /* Panel que se despliega debajo de las solapas (Info) */
   #panel { display: none; width: 56rem; background: rgba(8,9,10,.94); font-size: 1.7rem; }
@@ -57,6 +61,11 @@
   #indicador-mute { left: 4rem; bottom: 3rem; padding: 0.8rem 1.6rem;
                     font-size: 1.7rem; }
   .aviso { pointer-events: none; }
+  #mensaje { width: max-content; left: 50%; bottom: 7.5rem; max-width: 88%; transform: translateX(-50%); padding: 1.1rem 2.4rem; font-size: 1.9rem; white-space: normal; text-align: center; }
+  body.con-guia #mensaje { bottom: 9rem; }
+  #digitos small { margin-left: 1.4rem; font-size: 1.9rem; color: #c9d3d8; }
+  #senal { width: max-content; max-width: 88%; white-space: normal; text-align: center; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 1.4rem 3rem; font-size: 2.2rem; }
+  body.con-guia #senal { display: none !important; }
   body.con-guia #indicador-mute { bottom: 7.5rem; }
   #placa { right: 4rem; bottom: 7.5rem; padding: 1rem 2rem;
            font-size: 1.8rem; }
@@ -95,7 +104,8 @@
   #controles button { display: block; font-family: inherit; width: 5rem; height: 4rem; min-width: 48px; min-height: 40px;
                       font-size: 1.8rem; border: 0; border-bottom: 1px solid #000; background: linear-gradient(#2b2d31, #15171a);
                       color: #dcdcdc; cursor: pointer; }
-  #controles button:hover, #controles button:focus { background: linear-gradient(#36a6e2, #0a5488); outline: 0; }
+  #controles #mute { font-size: 1.3rem; }
+  #controles button:hover, #controles button:focus { background: linear-gradient(#d0343c, #951820); outline: 0; }
 
   /* Navidad: guirnalda de luces y nieve sobre los carteles */
   .guirnalda { position: absolute; left: 0; right: 0; pointer-events: none; }
@@ -123,29 +133,47 @@
   #presentacion { position: absolute; left: 7rem; bottom: 15.5rem; width: 40rem; }
   #presentacion h1 { margin: 0; font-size: 7.4rem; line-height: 1; font-weight: 700; }
   #presentacion p { margin: 1.2rem 0 2rem; font-size: 1.9rem; line-height: 1.4; }
-  .boton-grande { display: block; width: 24rem; margin-top: 1.2rem; font: inherit; font-size: 2rem; padding: 1.1rem 0; cursor: pointer;
-                  border: 0; border-radius: .6rem; color: #fff; background: #c22a31; outline: 0; }
-  .boton-grande.blanco { color: #17405a; background: #fff; }
-  .boton-grande.foco { box-shadow: 0 0 0 .3rem #0f2a40, 0 0 0 .6rem #ffcf5c; }
+  .boton-grande { display: flex; align-items: center; justify-content: center; width: 24rem; margin-top: 1.6rem; font: inherit; font-size: 2rem; padding: 1.1rem 0; cursor: pointer;
+                  border: 0; border-radius: .6rem; color: #17405a; background: #fff; outline: 0; }
+  .boton-grande.foco { color: #fff; background: #c22a31; }
+  .tactil #boton-encender { color: #fff; background: #c22a31; }
+  .tactil #boton-catalogo, .tactil #cat-volver { color: #17405a; background: #fff; }
+  /* Con control remoto, el botón elegido se agranda y el otro se atenúa. En pantallas táctiles no hace falta */
+  #boton-encender, #boton-catalogo, #cat-volver { transition: transform .2s; }
+  #boton-encender.foco, #boton-catalogo.foco, #cat-volver.foco { transform: scale(1.08); transform-origin: 0 50%; box-shadow: 0 .8rem 2rem rgba(4,14,24,.45); }
+  .tactil #boton-encender, .tactil #boton-catalogo, .tactil #cat-volver { transform: none; box-shadow: none; }
+  .boton-grande svg { flex: none; width: 2.2rem; height: 2.2rem; margin-right: 1.1rem; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
   #pista { position: absolute; left: 7rem; bottom: 3.4rem; font-size: 1.5rem; color: #21435a; }
-  #tele { position: absolute; right: 6rem; bottom: 5rem; width: 41rem; height: 41rem; }
-  #tele svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+  #tele { position: absolute; right: 5rem; bottom: 4.4rem; width: 45rem; height: 40.3rem; }
   /* Catálogo */
   #catalogo { position: fixed; left: 0; right: 0; top: 0; bottom: 0; z-index: 5; display: none; color: #f4efe2;
               background: linear-gradient(#0a1c30, #12324a); }
   #cat-datos { position: absolute; left: 6rem; top: 5rem; width: 30rem; }
-  #cat-datos h2 { margin: 0 0 6rem; font-size: 3.6rem; line-height: 1; }
+  #cat-datos h2 { margin: 0 0 1.8rem; font-size: 3.6rem; line-height: 1; }
+  #cat-ayuda { margin: 0 0 3.4rem; font-size: 1.7rem; line-height: 1.5; color: #b9d3e0; }
   #cat-titulo { font-size: 2.4rem; line-height: 1.25; }
   #cat-estado { margin: .8rem 0 2.4rem; font-size: 1.7rem; line-height: 1.4; color: #b9d3e0; }
+  #cat-sinopsis { margin: -1.2rem 0 2.2rem; font-size: 1.6rem; line-height: 1.45; }
   #cat-volver { position: absolute; left: 6rem; bottom: 4.6rem; }
   #cat-afiches { position: absolute; right: 5.4rem; top: 4.2rem; width: 55.5rem; }
   .afiche { position: relative; float: left; width: 9.9rem; height: 14.85rem; margin: 0 .6rem 1.2rem; border-radius: .5rem; overflow: hidden;
             background: #000; cursor: pointer; }
   .afiche img { display: block; width: 100%; height: 100%; object-fit: cover; }
-  .afiche.pronto img { opacity: .38; -webkit-filter: grayscale(.7); filter: grayscale(.7); }
+  .afiche.pronto img { opacity: .32; }
   .afiche span { position: absolute; left: 50%; bottom: .9rem; width: 9.1rem; margin-left: -4.55rem; padding: .35rem 0; text-align: center;
                  font-size: 1.15rem; color: #fff; background: #c22a31; border: .15rem solid #2f9e57; border-radius: .4rem; }
-  .afiche.foco { box-shadow: 0 0 0 .2rem #12324a, 0 0 0 .55rem #ffcf5c; }
+  .afiche { transition: transform .2s; }
+  .afiche.foco { transform: scale(1.13); z-index: 1; box-shadow: 0 .6rem 2rem .4rem rgba(0,0,0,.75); }
+  .afiche.pronto.foco img { opacity: .6; }
+  /* Canal de cada película, con el punto rojo de "en vivo" si la están dando ahora */
+  .insignia { position: absolute; left: .5rem; top: .5rem; padding: .3rem .6rem; font-size: 1.1rem; line-height: 1.3; white-space: nowrap;
+              color: #fff; background: rgba(8,9,10,.85); border-radius: .4rem; }
+  .insignia.espera { color: #c9d3d8; background: rgba(8,9,10,.68); }
+  .insignia svg { width: 1.25rem; height: 1.25rem; margin-right: .4rem; vertical-align: -.22rem; fill: none; stroke: currentColor;
+                  stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  .vivo { display: inline-block; width: .85rem; height: .85rem; margin-right: .45rem; border-radius: 50%; background: #ff3b3b;
+                animation: vivo 1.4s ease-in-out infinite; }
+  @keyframes vivo { 0%, 100% { opacity: 1; } 50% { opacity: .15; } }
 
   .copo { position: absolute; top: -2rem; border-radius: 50%; background: #fff; will-change: transform;
           animation: caer linear infinite; }
@@ -177,7 +205,7 @@
 
   @media (prefers-reduced-motion: reduce) {
     .copo { display: none; }
-    .guirnalda .luz { animation: none; }
+    .guirnalda .luz, .vivo { animation: none; }
     #tubo .brillo, #tubo .linea, #tubo .punto { display: none; }
   }
 
@@ -206,12 +234,15 @@
     #presentacion p { font-size: 1.7rem; margin: .8rem 0 1.2rem; }
     .boton-grande { padding: .9rem 0; margin-top: .9rem; }
     #cat-datos { top: 3rem; }
-    #cat-datos h2 { margin-bottom: 3rem; }
+    #cat-datos h2 { margin-bottom: 1rem; }
+    #cat-ayuda { margin-bottom: 2rem; font-size: 1.5rem; }
+    #cat-sinopsis { display: none; }
     #cat-volver { bottom: 2.4rem; }
     #cat-afiches { top: 2.6rem; }
     .afiche { width: 7.9rem; height: 11.85rem; margin: 0 1.6rem 1.2rem; }
     .afiche span { width: 7.5rem; margin-left: -3.75rem; font-size: 1rem; bottom: .6rem; }
-    #tele { width: 34rem; height: 34rem; }
+    .insignia { left: .25rem; top: .25rem; padding: .25rem .4rem; font-size: .95rem; }
+    #tele { width: 38rem; height: 34rem; }
     #paisaje { height: 20rem; }
   }
 
@@ -223,12 +254,13 @@
 
     #cabecera { height: 16rem; }
     #cabecera > div { top: 2.2rem; }
-    #cabecera .canal { left: 4%; }
+    #cabecera .canal { left: 4%; width: 48%; }
     #cabecera .reloj { left: auto; right: 4%; }
     #cabecera .marca { top: 2.4rem; right: 14rem; }
     #cabecera .peli { left: 4%; right: 4%; top: 7.8rem; }
     #cabecera .guirnalda { top: 13rem; }
-    #solapas { height: 5.6rem; }
+    #solapas { height: auto; flex-wrap: wrap; }
+    #solapas span { flex: 0 0 33.333%; height: 5.6rem; border-bottom: .1rem solid #000; }
     #solapas span { font-size: 1.7rem; }
     #panel { width: 100%; }
     #placa { left: 4rem; white-space: normal; }
@@ -245,18 +277,20 @@
 
     #encender { display: flex; flex-direction: column; align-items: center; justify-content: space-around;
                 padding: 4rem 4rem 13rem; }
-    #tele { position: relative; order: 1; right: auto; bottom: auto; flex: none; width: 30vh; height: 30vh; max-width: 80vw; max-height: 80vw; }
+    #tele { position: relative; order: 1; right: auto; bottom: auto; flex: none; width: 34vh; height: 30.5vh; max-width: 80vw; max-height: 72vw; }
     #presentacion { order: 2; left: auto; bottom: auto; position: relative; width: 100%; max-width: 44rem; text-align: center; }
     #presentacion h1 { font-size: 6.4rem; }
     #presentacion p { margin: 1.2rem 0 1.8rem; }
     .boton-grande { width: 26rem; margin-left: auto; margin-right: auto; }
     #cat-datos { left: 0; right: 0; top: auto; bottom: 0; width: auto; height: 21rem; padding: 1.8rem 4rem; background: #0a1c30; }
     #cat-datos h2 { position: fixed; left: 4rem; top: 3rem; margin: 0; font-size: 3rem; }
+    #cat-ayuda { position: fixed; left: 4rem; right: 4rem; top: 7rem; margin: 0; font-size: 1.6rem; }
     #cat-titulo { font-size: 2.1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #cat-sinopsis { display: none; }
     #cat-estado { margin: .3rem 0 0; font-size: 1.6rem; white-space: nowrap; }
     #cat-ver { position: absolute; left: 4rem; bottom: 3rem; width: 20rem; }
     #cat-volver { left: auto; right: 4rem; bottom: 3rem; width: 14rem; margin: 0; }
-    #cat-afiches { left: 0; right: 0; top: 8rem; bottom: 21rem; width: auto; padding: .8rem 3.4%; overflow-y: auto; touch-action: pan-y; }
+    #cat-afiches { left: 0; right: 0; top: 13rem; bottom: 21rem; width: auto; padding: .8rem 3.4%; overflow-y: auto; touch-action: pan-y; }
     .afiche { width: 30.4%; height: 43vw; margin: 0 1.45% 1.4rem; }
     .afiche span { width: 10.4rem; margin-left: -5.2rem; font-size: 1.25rem; }
     #paisaje { height: 15rem; }
@@ -285,12 +319,14 @@
 
 <div id="hora-fija"></div>
 <div id="digitos" class="aviso nevado"></div>
-<div id="indicador-mute" class="aviso nevado">Silencio</div>
+<div id="indicador-mute" class="aviso nevado">Sin sonido</div>
+<div id="senal" class="aviso nevado" aria-live="polite"></div>
+<div id="mensaje" class="aviso nevado" aria-live="polite"></div>
 <div id="placa" class="aviso nevado"></div>
 
 <div id="gesto">
   <svg viewBox="0 0 70 110">
-    <path d="M35 6V60M25 16L35 5L45 16" fill="none" stroke="#36a6e2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M35 6V60M25 16L35 5L45 16" fill="none" stroke="#ffcf5c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
     <path class="mano" fill="#f4efe2" stroke="#15171a" stroke-width="2.5" stroke-linejoin="round"
           d="M29 34a6 6 0 0 1 12 0V54a5 5 0 0 1 9 2a5 5 0 0 1 8 3a4.5 4.5 0 0 1 7 4V76Q65 94 47 94H40Q30 94 24 84L13 67a5 5 0 0 1 8-6L29 68Z"/>
   </svg>
@@ -300,7 +336,7 @@
 <div id="guia">
   <div id="ficha"><b id="ficha-titulo"></b><small id="ficha-hora"></small><span id="ficha-sinopsis"></span></div>
   <div id="grilla"></div>
-  <div id="ayuda"><span class="flechas">Flechas: moverse. OK: ver canal</span><span class="boton" id="guia-mute"><i style="background:#d22f2f"></i>Silencio</span><span class="boton" id="guia-cerrar"><i style="background:#2c9a45"></i>Cerrar guía</span></div>
+  <div id="ayuda"><span class="flechas" id="guia-ok"></span><span class="boton" id="guia-mute"><i style="background:#d22f2f"></i>Silenciar</span><span class="boton" id="guia-cerrar"><i style="background:#2c9a45"></i>Cerrar guía</span></div>
 </div>
 
 <div id="controles">
@@ -320,38 +356,25 @@
   <div id="nieve"></div>
   <div id="presentacion">
     <h1>Tubo TV</h1>
-    <p>Películas de Navidad que ya están al aire, como en la tele de antes. Prendé, hacé zapping y quedate con la que te guste.</p>
-    <button id="boton-encender" class="boton-grande foco">Encender la tele</button>
-    <button id="boton-catalogo" class="boton-grande blanco">Ver catálogo</button>
+    <p>Películas de Navidad las 24 horas, como en la tele de antes. Prendé, hacé zapping y enganchá la que estén dando.</p>
+    <button id="boton-encender" class="boton-grande foco"><svg viewBox="0 0 24 24"><path d="M12 3v9M6.5 6.5a8 8 0 1 0 11 0"/></svg>Encender la tele</button>
+    <button id="boton-catalogo" class="boton-grande"><svg viewBox="0 0 24 24"><path d="M4 4h6v7H4zM14 4h6v7h-6zM4 15h6v5H4zM14 15h6v5h-6z"/></svg>Ver películas</button>
   </div>
-  <div id="pista">Con el control: ▲▼ cambian de canal y OK abre el menú</div>
-  <div id="tele">
-    <svg viewBox="0 0 410 410">
-      <path d="M205 135L130 40M205 135L275 48" stroke="#c9d3d8" stroke-width="5" stroke-linecap="round"/>
-      <circle cx="275" cy="48" r="8" fill="#c9d3d8"/>
-      <path fill="#ffcf5c" d="M130 12l8 18 20 2-15 13 5 20-18-11-18 11 5-20-15-13 20-2z"/>
-      <path fill="#5c1216" d="M70 370h30l-10 34H76zM310 370h30l-6 34h-14z"/>
-      <rect x="10" y="130" width="390" height="246" rx="26" fill="#b3262e"/>
-      <rect x="24" y="146" width="290" height="214" rx="30" fill="#5c1216"/>
-      <rect x="34" y="156" width="270" height="194" rx="34" fill="#12384f"/>
-      <path d="M52 178Q60 168 90 168" stroke="#5f93ad" stroke-width="5" stroke-linecap="round" fill="none"/>
-      <circle cx="357" cy="185" r="21" fill="#f4efe2"/><path d="M357 185V169" stroke="#5c1216" stroke-width="5"/>
-      <circle cx="357" cy="240" r="21" fill="#f4efe2"/><path d="M357 240L368 229" stroke="#5c1216" stroke-width="5"/>
-      <path d="M336 290h42M336 304h42M336 318h42M336 332h42" stroke="#5c1216" stroke-width="5" stroke-linecap="round"/>
-      <path fill="#eef5f8" d="M14 142Q20 118 60 124T140 120T230 124T320 119Q392 116 397 142Q392 160 376 148Q360 140 346 150Q330 162 316 146Q290 136 262 146Q246 160 232 146Q200 138 170 146Q150 158 134 146Q100 138 72 148Q56 164 42 148Q22 158 14 142Z"/>
-    </svg>
-  </div>
+  <div id="pista">Con la tele encendida: ▲▼ cambia de canal, OK abre el menú, Atrás vuelve acá</div>
+  <img id="tele" src="tele.svg" alt="">
 </div>
 
 <div id="catalogo">
   <div id="cat-afiches"></div>
   <div id="cat-datos">
-    <h2>Catálogo</h2>
+    <h2>Películas</h2>
+    <p id="cat-ayuda">Las que tienen <i class="vivo"></i> están en vivo. Elegí una y vas directo a su canal.</p>
     <div id="cat-titulo"></div>
     <div id="cat-estado"></div>
-    <button id="cat-ver" class="boton-grande"></button>
+    <div id="cat-sinopsis"></div>
+    <button id="cat-ver" class="boton-grande foco"></button>
   </div>
-  <button id="cat-volver" class="boton-grande blanco">Volver</button>
+  <button id="cat-volver" class="boton-grande"><svg viewBox="0 0 24 24"><path d="M10 6l-6 6 6 6M4 12h16"/></svg>Volver</button>
 </div>
 
 <div id="tubo">
@@ -361,7 +384,6 @@
   <div class="punto"></div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/hls.js@1"></script>
 <script>
 var video = document.getElementById('tv');
 var grilla = null;
@@ -387,12 +409,15 @@ var MEDIA_HORA = 30 * 60;
 var FILAS_GUIA = 6;           // cuántos canales entran en pantalla
 
 // Celular o tablet. Algunas teles también dicen tener pantalla táctil, por eso se descartan
-var tactil = 'ontouchstart' in window && !/Web0S|webOS|Tizen|SmartTV|SMART-TV|HbbTV|GoogleTV|Android TV|BRAVIA|AFT/i.test(navigator.userAgent);
+var esTele = /Web0S|webOS|Tizen|SmartTV|SMART-TV|HbbTV|GoogleTV|Android TV|BRAVIA|AFT/i.test(navigator.userAgent);
+var tactil = 'ontouchstart' in window && !esTele;
 if (tactil) document.documentElement.className = 'tactil';
 
 function pantallaParada() { return window.innerHeight >= window.innerWidth; }
 
-function ahoraSeg() { return Date.now() / 1000; }
+// Hora del servidor: si el aparato tiene mal el reloj, igual ve lo mismo que los demás
+var desfaseReloj = 0;
+function ahoraSeg() { return (Date.now() + desfaseReloj) / 1000; }
 
 // Hora en formato 24 h: 17:44
 function hora(seg) {
@@ -448,36 +473,119 @@ function programacion(canal, desde, hasta) {
   return lista;
 }
 
-// 2. SINTONIZAR: reproduce la película que toca, desde el segundo que corresponde
-function sintonizar() {
-  var canal = grilla.canales[canalActual];
-  planActual = planificar(canal, ahoraSeg());
+// 2. SINTONIZAR
+// hls.js se baja después de mostrar el inicio, para que la tele no quede en blanco esperando.
+// La versión "light" pesa menos y alcanza para estos videos
+var hlsEstado = 'bajando';    // 'bajando', 'listo' o 'fallo'
+var alEstarHls = null;
+var timerSenal = null;
+var timerCarga = null;
+var timerEspera = null;
+
+function bajarHls() {
+  var script = document.createElement('script');
+  script.src = 'https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.light.min.js';
+  function termino(estado) {
+    hlsEstado = estado;
+    if (alEstarHls) alEstarHls();
+    alEstarHls = null;
+  }
+  script.onload = function () { termino('listo'); };
+  script.onerror = function () { termino('fallo'); };
+  document.body.appendChild(script);
+}
+
+// Reproduce la película que toca, desde el segundo que corresponde
+function sintonizar(alInstante) {
+  planActual = planificar(grilla.canales[canalActual], ahoraSeg());
   mostrarOsd();
   actualizarPlaca();
+  clearTimeout(timerCarga);
+  if (alInstante) cargarVideo();
+  else timerCarga = setTimeout(cargarVideo, 250);   // al pasar canales rápido, solo carga el último
+}
 
+function cargarVideo() {
+  clearTimeout(timerSenal);
+  mostrarSenal('');
+  if (!encendida || !grilla) return;
+  avisarSiTarda('Sintonizando el canal ' + grilla.canales[canalActual].numero);
   if (hls) { hls.destroy(); hls = null; }
+  if (hlsEstado === 'bajando') { alEstarHls = cargarVideo; return; }
 
+  planActual = planificar(grilla.canales[canalActual], ahoraSeg());
   if (window.Hls && Hls.isSupported()) {
-    hls = new Hls({ startPosition: planActual.offset });
+    // Poca memoria: los televisores tienen mucha menos que una compu
+    hls = new Hls({ startPosition: planActual.offset, maxBufferLength: 30, maxMaxBufferLength: 60, backBufferLength: 15 });
+    hls.on(Hls.Events.MANIFEST_PARSED, reproducir);
+    hls.on(Hls.Events.ERROR, function (evento, datos) {
+      if (!datos.fatal) return;
+      if (datos.type === Hls.ErrorTypes.MEDIA_ERROR && !hls.recuperado) {
+        hls.recuperado = true;
+        hls.recoverMediaError();
+      } else sinSenal();
+    });
     hls.loadSource(planActual.actual.ruta);
     hls.attachMedia(video);
-    hls.on(Hls.Events.MANIFEST_PARSED, function () { video.play(); });
   } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
-    var offset = planActual.offset;
+    video.onloadedmetadata = function () {
+      video.currentTime = planificar(grilla.canales[canalActual], ahoraSeg()).offset;
+      reproducir();
+    };
+    video.onerror = sinSenal;
     video.src = planActual.actual.ruta;
-    video.addEventListener('loadedmetadata', function () {
-      video.currentTime = offset;
-      video.play();
-    }, { once: true });
-  }
+    reproducir();
+  } else sinSenal();
+}
+
+function avisarSiTarda(texto) {
+  clearTimeout(timerEspera);
+  timerEspera = setTimeout(function () { mostrarSenal(texto); }, 900);
+}
+video.addEventListener('playing', function () { clearTimeout(timerEspera); clearTimeout(timerSenal); mostrarSenal(''); });
+video.addEventListener('waiting', function () { if (encendida && !video.paused) avisarSiTarda('Cargando'); });
+
+function reproducir() {
+  var promesa = video.play();
+  if (promesa && promesa.catch) promesa.catch(function (e) {
+    if (e.name === 'NotAllowedError') { clearTimeout(timerEspera); mostrarSenal(tactil ? 'Tocá la pantalla para ver' : 'Apretá OK para ver'); }
+  });
+}
+
+// Si una película no carga, avisa y vuelve a probar sola
+function sinSenal() {
+  if (!encendida) return;
+  clearTimeout(timerEspera);
+  mostrarSenal('Canal ' + grilla.canales[canalActual].numero + ' sin señal. Probando de nuevo');
+  clearTimeout(timerSenal);
+  timerSenal = setTimeout(cargarVideo, 10000);
+}
+
+// Mensaje breve que se va solo
+var timerMensaje = null;
+function mostrarMensaje(texto) {
+  var caja = document.getElementById('mensaje');
+  caja.textContent = texto;
+  caja.style.display = texto ? 'block' : 'none';
+  clearTimeout(timerMensaje);
+  if (texto) timerMensaje = setTimeout(function () { mostrarMensaje(''); }, 5000);
+}
+
+function mostrarSenal(texto) {
+  var senal = document.getElementById('senal');
+  senal.textContent = texto;
+  senal.style.display = texto ? 'block' : 'none';
 }
 
 // 3. BANNER, SOLAPAS Y PANEL
 var SOLAPAS = [
   { texto: 'Info', accion: function () { alternarPanel('info'); } },
   { texto: 'Guía', accion: abrirGuia },
-  { texto: 'Silencio', accion: alternarMute },
-  { texto: 'Formato', accion: function () { video.classList.toggle('zoom'); } }
+  { texto: 'Películas', accion: abrirCatalogo },
+  { texto: function () { return video.muted ? 'Activar sonido' : 'Silenciar'; }, accion: alternarMute },
+  { texto: function () { return video.classList.contains('zoom') ? 'Imagen original' : 'Agrandar imagen'; },
+    accion: function () { video.classList.toggle('zoom'); mostrarOsd(); } },
+  { texto: 'Inicio', accion: apagar }
 ];
 
 function mostrarOsd() {
@@ -485,8 +593,8 @@ function mostrarOsd() {
   document.getElementById('num').textContent = canal.numero;
   document.getElementById('nombre').textContent = canal.nombre;
   document.getElementById('ahora').textContent = planActual.actual.titulo;
-  document.getElementById('despues').textContent = duracionTexto(planActual.actual.duracion) +
-    ', ' + hora(planActual.termina) + ' ' + planActual.siguiente.titulo;
+  document.getElementById('despues').textContent = 'Hasta las ' + hora(planActual.termina) +
+    '. Después: ' + planActual.siguiente.titulo;
   dibujarMenu();
 
   var osd = document.getElementById('osd');
@@ -503,6 +611,7 @@ function ocultarOsd() {
 }
 
 function abrirMenu() {
+  if (video.paused && video.readyState > 0 && !video.ended) { mostrarSenal(''); reproducir(); }
   ocultarGesto();
   menuAbierto = true;
   solapaActual = 0;
@@ -523,7 +632,7 @@ function moverSolapa(delta) {
 function dibujarMenu() {
   document.getElementById('osd').classList.toggle('menu', menuAbierto);
   document.getElementById('solapas').innerHTML = SOLAPAS.map(function (s, i) {
-    return '<span data-i="' + i + '"' + (i === solapaActual ? ' class="sel"' : '') + '>' + s.texto + '</span>';
+    return '<span data-i="' + i + '"' + (i === solapaActual ? ' class="sel"' : '') + '>' + (typeof s.texto === 'function' ? s.texto() : s.texto) + '</span>';
   }).join('');
 
   var html = '';
@@ -552,15 +661,30 @@ function actualizarPlaca() {
   }
 }
 
-function tic() {
+function actualizarHora() {
   document.getElementById('reloj').textContent = hora(ahoraSeg());
   document.getElementById('fecha').textContent = fecha(ahoraSeg());
   var fija = document.getElementById('hora-fija');
   fija.textContent = hora(ahoraSeg());
   // Se corre apenas cada minuto para no dejar marca en pantallas OLED
-  var paso = new Date().getMinutes() % 4;
+  var paso = Math.floor(ahoraSeg() / 60) % 4;
   fija.style.transform = 'translate(-' + paso * 0.4 + 'rem, -' + (paso % 2) * 0.4 + 'rem)';
+}
+
+var ultimaHora = '';
+var cuentaTic = 0;
+function tic() {
+  if (hora(ahoraSeg()) !== ultimaHora) {
+    ultimaHora = hora(ahoraSeg());
+    actualizarHora();
+  }
   actualizarPlaca();
+  // Si el video quedó atrasado, pasa igual a la película que sigue
+  if (encendida && planActual && ahoraSeg() > planActual.termina + 3) sintonizar();
+  if (catalogoAbierto && catalogo && ++cuentaTic % 5 === 0) {
+    actualizarInsignias();
+    mostrarDatos(catalogoUltimo);
+  }
 }
 
 // 5. GUÍA DE PROGRAMACIÓN
@@ -571,13 +695,16 @@ function programaElegido() {
 
 // En pantallas paradas la guía es una lista: qué hay ahora y qué sigue en cada canal
 function dibujarGuiaLista() {
-  document.getElementById('grilla').innerHTML = grilla.canales.map(function (canal, c) {
+  var caja = document.getElementById('grilla');
+  caja.innerHTML = grilla.canales.map(function (canal, c) {
     var p = planificar(canal, ahoraSeg());
     return '<div class="en-lista' + (c === guiaFila ? ' sel' : '') + '" data-lista="' + c + '">' +
       '<small>' + canal.numero + ' &nbsp;' + escapar(canal.nombre) + '</small>' +
       '<b>' + escapar(p.actual.titulo) + '</b>' +
-      '<small>' + hora(p.termina) + ' ' + escapar(p.siguiente.titulo) + '</small></div>';
+      '<small>A las ' + hora(p.termina) + ': ' + escapar(p.siguiente.titulo) + '</small></div>';
   }).join('');
+  var elegida = caja.querySelector('.sel');
+  caja.scrollTop = elegida.offsetTop - caja.clientHeight / 3;
 }
 
 function dibujarGuia() {
@@ -609,12 +736,15 @@ function dibujarGuia() {
     html += '</div></div>';
   }
   document.getElementById('grilla').innerHTML = html;
+  document.getElementById('grilla').scrollTop = 0;
 
   var e = programaElegido();
   document.getElementById('ficha-titulo').textContent = e.peli.titulo;
   document.getElementById('ficha-hora').textContent = hora(e.empieza) + ' a ' + hora(e.termina) + ', ' +
     duracionTexto(e.peli.duracion) + ', canal ' + grilla.canales[guiaFila].numero;
   document.getElementById('ficha-sinopsis').textContent = e.peli.sinopsis || '';
+  document.getElementById('guia-ok').textContent = e.empieza <= ahoraSeg() ? 'OK: ver en vivo' :
+    'Todavía no empezó. OK: ir al canal ' + grilla.canales[guiaFila].numero;
 }
 
 function abrirGuia() {
@@ -625,6 +755,7 @@ function abrirGuia() {
   guiaDesde = Math.floor(guiaMomento / MEDIA_HORA) * MEDIA_HORA;
   dibujarGuia();
   document.body.classList.add('con-guia');
+  if (pantallaParada()) dibujarGuia();   // ya visible, para poder ubicar el canal actual
   actualizarPlaca();
 }
 
@@ -653,12 +784,24 @@ function moverTiempoGuia(delta) {
 }
 
 function verCanalElegido() {
+  var e = programaElegido();
+  var fila = guiaFila;
+  var enLista = pantallaParada();
   cerrarGuia();
-  ponerCanal(guiaFila);
+  irAlCanal(fila, enLista ? null : e.peli.titulo, e.empieza);
+}
+
+// Va al canal y, si la película elegida todavía no empezó, lo dice
+function irAlCanal(indice, titulo, empieza) {
+  if (indice !== canalActual || video.paused) ponerCanal(indice);
+  else mostrarOsd();
+  mostrarMensaje(titulo && empieza > ahoraSeg() ? titulo + ' empieza a las ' + hora(empieza) : '');
 }
 
 // 6. ZAPPING
 function ponerCanal(indice) {
+  mostrarMensaje('');
+  try { localStorage.setItem('canal', grilla.canales[indice].numero); } catch (e) {}
   canalActual = indice;
   sintonizar();
 }
@@ -669,34 +812,50 @@ function cambiarCanal(delta) {
   ponerCanal((canalActual + delta + n) % n);
 }
 
-function irACanal(numero) {
-  for (var i = 0; i < grilla.canales.length; i++) {
-    if (grilla.canales[i].numero === numero) {
-      ponerCanal(i);
-      return;
-    }
-  }
+function indiceDeCanal(numero) {
+  for (var i = 0; i < grilla.canales.length; i++) if (grilla.canales[i].numero === numero) return i;
+  return -1;
 }
 
-// Números del control: se acumulan y, si no tocás otro en 1,5 s, cambia de canal
+function irACanal(numero) {
+  var i = indiceDeCanal(numero);
+  if (i < 0) {
+    var numeros = grilla.canales.map(function (c) { return c.numero; });
+    mostrarMensaje('El canal ' + numero + ' no existe. Hay del ' + Math.min.apply(null, numeros) + ' al ' + Math.max.apply(null, numeros));
+  } else if (guiaAbierta) {
+    guiaFila = i;
+    dibujarGuia();
+  } else ponerCanal(i);
+}
+
+// Números del control: se acumulan y muestran a qué canal van. Si ningún canal puede
+// seguir con otra cifra, cambia enseguida; si no, espera 1,5 s
 function digito(d) {
-  bufferDigitos += d;
+  bufferDigitos = String(Number(bufferDigitos + d)).slice(0, 3);
+  var i = indiceDeCanal(Number(bufferDigitos));
+  var puedeSeguir = bufferDigitos === '0' || grilla.canales.some(function (c) {
+    return String(c.numero).length > bufferDigitos.length && String(c.numero).indexOf(bufferDigitos) === 0;
+  });
   var caja = document.getElementById('digitos');
-  caja.textContent = bufferDigitos;
+  caja.innerHTML = bufferDigitos + (i >= 0 ? '<small>' + escapar(grilla.canales[i].nombre) + '</small>' : '');
   caja.style.display = 'block';
+  mostrarMensaje('');
   clearTimeout(timerDigitos);
   timerDigitos = setTimeout(function () {
     caja.style.display = 'none';
-    irACanal(parseInt(bufferDigitos, 10));
+    var numero = Number(bufferDigitos);
     bufferDigitos = '';
-  }, 1500);
+    if (encendida) irACanal(numero);
+  }, puedeSeguir ? 1500 : 500);
 }
 
 // 7. SILENCIO
 function alternarMute() {
   video.muted = !video.muted;
+  if (menuAbierto) mostrarOsd();
+  document.getElementById('guia-mute').lastChild.textContent = video.muted ? 'Activar sonido' : 'Silenciar';
   document.getElementById('indicador-mute').style.display = video.muted ? 'block' : 'none';
-  document.getElementById('mute').textContent = video.muted ? 'Voz' : 'Mudo';
+  document.getElementById('mute').textContent = video.muted ? 'Sonido' : 'Mudo';
 }
 
 // 8. CONTROL REMOTO Y TECLADO
@@ -713,14 +872,17 @@ document.addEventListener('keydown', function (e) {
   else if (k === TECLA.TIZEN_CH_MENOS) k = TECLA.CH_MENOS;
   else if (k === TECLA.TIZEN_ATRAS) k = TECLA.ATRAS;
 
+  if (catalogoAbierto) { teclaCatalogo(k, e); return; }
   if (!encendida) {
-    if (catalogoAbierto) teclaCatalogo(k, e);
-    else if (k === TECLA.ARRIBA || k === TECLA.ABAJO) { enfocarInicio(k === TECLA.ABAJO); e.preventDefault(); }
+    if (k === TECLA.ARRIBA || k === TECLA.ABAJO) { enfocarInicio(k === TECLA.ABAJO); e.preventDefault(); }
     else if (k === TECLA.OK) { if (inicioEnCatalogo) abrirCatalogo(); else encender(); e.preventDefault(); }
     return;
   }
 
-  if (!grilla) return;
+  if (!grilla) {
+    if (k === TECLA.ATRAS || k === TECLA.ESC) { apagar(); e.preventDefault(); }
+    return;
+  }
 
   // Con la guía abierta, las flechas recorren la grilla y OK sintoniza
   if (guiaAbierta) {
@@ -731,6 +893,8 @@ document.addEventListener('keydown', function (e) {
     else if (k === TECLA.OK) verCanalElegido();
     else if (k === TECLA.M || k === TECLA.ROJO) alternarMute();
     else if (k === TECLA.G || k === TECLA.VERDE || k === TECLA.ATRAS || k === TECLA.ESC) cerrarGuia();
+    else if (k >= 48 && k <= 57) digito(k - 48);
+    else if (k >= 96 && k <= 105) digito(k - 96);
     else return;
     e.preventDefault();
     return;
@@ -754,6 +918,7 @@ document.addEventListener('keydown', function (e) {
   else if (k === TECLA.OK) { abrirMenu(); e.preventDefault(); }
   else if (k >= 48 && k <= 57) { digito(k - 48); }
   else if (k >= 96 && k <= 105) { digito(k - 96); }
+  else if (k === TECLA.ATRAS || k === TECLA.ESC) { apagar(); e.preventDefault(); }
 });
 
 document.getElementById('solapas').onclick = function (e) {
@@ -811,7 +976,7 @@ document.addEventListener('touchstart', function (e) {
   toque = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
 });
 document.addEventListener('touchend', function (e) {
-  if (!toque || !encendida || !grilla || guiaAbierta) return;
+  if (!toque || !encendida || !grilla || guiaAbierta || catalogoAbierto) return;
   var dx = e.changedTouches[0].clientX - toque.x;
   var dy = e.changedTouches[0].clientY - toque.y;
   toque = null;
@@ -827,7 +992,16 @@ document.getElementById('mute').onclick = alternarMute;
 document.getElementById('boton-guia').onclick = function () {
   if (guiaAbierta) cerrarGuia(); else abrirGuia();
 };
-video.addEventListener('ended', sintonizar);
+// Si el video termina antes de lo programado, espera a que empiece la que sigue
+video.addEventListener('ended', function () {
+  var plan = planificar(grilla.canales[canalActual], ahoraSeg());
+  var faltan = plan.termina - ahoraSeg();
+  if (plan.empieza === planActual.empieza || Math.abs(plan.empieza - planActual.empieza) < 1) {
+    clearTimeout(timerEspera);
+    mostrarSenal('Enseguida: ' + plan.siguiente.titulo);
+    timerSenal = setTimeout(sintonizar, faltan * 1000 + 100);
+  } else sintonizar();
+});
 
 // 9. NAVIDAD E INICIO
 // Guirnalda: un cable y dos grupos de luces que titilan alternados
@@ -855,7 +1029,7 @@ function colgarGuirnaldas() {
 
 function nevar() {
   var html = '';
-  for (var i = 0; i < 24; i++) {
+  for (var i = 0; i < (esTele ? 10 : 24); i++) {
     var tam = 0.3 + Math.random() * 0.5;
     var dura = 9 + Math.random() * 9;
     html += '<div class="copo" style="left:' + (Math.random() * 100 - 4) + '%;width:' + tam + 'rem;height:' + tam +
@@ -865,20 +1039,68 @@ function nevar() {
   document.getElementById('nieve').innerHTML = html;
 }
 
-function cargarGrilla() {
+// catalogo.json tiene título y sinopsis de cada película; canales.json, qué se da en cada canal.
+// Se unen por el nombre de la carpeta
+function carpetaDe(ruta) { return String(ruta).split('/')[1] || ''; }
+
+function pedirJson(archivo, listo) {
   var pedido = new XMLHttpRequest();
-  pedido.open('GET', 'canales.json');
+  var salio = Date.now();
+  pedido.open('GET', archivo + '?' + salio);
+  pedido.timeout = 10000;
   pedido.onload = function () {
-    try { grilla = JSON.parse(pedido.responseText); } catch (e) { pedido.onerror(); return; }
-    tic();
-    setInterval(tic, 1000);
-    if (encendida) sintonizar();
+    var datos = null;
+    try { if (pedido.status < 400) datos = JSON.parse(pedido.responseText); } catch (e) {}
+    listo(datos, Date.parse(pedido.getResponseHeader('Date')), (Date.now() - salio) / 2);
   };
-  pedido.onerror = function () {
-    var pista = document.getElementById('pista');
-    if (pista) pista.textContent = 'No se pudo cargar la programación. Recargá la página.';
-  };
+  pedido.onerror = pedido.ontimeout = function () { listo(null); };
   pedido.send();
+}
+
+// Descarta lo que esté mal cargado, para que un error en un canal no rompa los demás
+function prepararGrilla(datos) {
+  var fichas = {};
+  catalogo.forEach(function (p) { fichas[p.carpeta] = p; });
+  datos.canales = datos.canales.filter(function (canal) {
+    canal.peliculas = (canal.peliculas || []).filter(function (p) { return p.ruta && p.duracion > 0; });
+    canal.peliculas.forEach(function (p) {
+      var ficha = fichas[carpetaDe(p.ruta)] || {};
+      p.titulo = ficha.titulo || p.titulo || carpetaDe(p.ruta).replace(/-/g, ' ');
+      p.sinopsis = ficha.sinopsis || p.sinopsis || '';
+    });
+    return canal.peliculas.length > 0;
+  });
+  return datos.canales.length ? datos : null;
+}
+
+var timerTic = null;
+var pistaOriginal = '';
+function cargarDatos() {
+  pedirJson('catalogo.json', function (lista) {
+    catalogo = lista || catalogo || [];
+    pedirJson('canales.json', function (datos, horaServidor, viaje) {
+      try { grilla = datos && prepararGrilla(datos); } catch (e) { grilla = null; }
+      var pista = document.getElementById('pista');
+      if (!grilla) {
+        var aviso = 'No se pudo cargar la programación. Probando de nuevo';
+        pista.textContent = aviso;
+        if (encendida) mostrarSenal(aviso);
+        setTimeout(cargarDatos, 5000);
+        return;
+      }
+      pista.textContent = pistaOriginal;
+      // Date viene en segundos: diferencias chicas no son un reloj mal puesto
+      var desfase = horaServidor + viaje - Date.now();
+      desfaseReloj = Math.abs(desfase) > 5000 ? desfase : 0;
+      var guardado = null;
+      try { guardado = Number(localStorage.getItem('canal')); } catch (e) {}
+      canalActual = Math.max(0, indiceDeCanal(guardado));
+      if (!timerTic) timerTic = setInterval(tic, 1000);
+      tic();
+      if (encendida) sintonizar(true);
+      if (catalogoAbierto) prepararCatalogo();
+    });
+  });
 }
 
 // 10. CATÁLOGO
@@ -904,49 +1126,99 @@ function proximaEmision(carpeta) {
   (grilla ? grilla.canales : []).forEach(function (canal, c) {
     var ciclo = canal.peliculas.reduce(function (t, p) { return t + p.duracion; }, 0);
     programacion(canal, ahora, ahora + ciclo).forEach(function (p) {
-      if (p.peli.ruta.indexOf('peliculas/' + carpeta + '/') !== 0) return;
+      if (carpetaDe(p.peli.ruta) !== carpeta) return;
       if (!mejor || p.empieza < mejor.empieza) mejor = { canal: c, empieza: p.empieza, termina: p.termina };
     });
   });
   return mejor;
 }
 
+// Primero lo que se puede ver ahora, después lo que empieza más tarde y al final lo que falta
+function ordenarCatalogo(lista) {
+  function peso(p) {
+    var hay = proximaEmision(p.carpeta);
+    return hay ? Math.max(hay.empieza, ahoraSeg()) : Infinity;
+  }
+  return lista.map(function (p, i) { return { p: p, i: i, peso: peso(p) }; }).sort(function (a, b) {
+    return a.peso === b.peso ? a.i - b.i : a.peso < b.peso ? -1 : 1;
+  }).map(function (x) { return x.p; });
+}
+
 function abrirCatalogo() {
   if (catalogoAbierto) return;
+  if (encendida) ocultarOsd();
   catalogoAbierto = true;
   document.getElementById('catalogo').style.display = 'block';
-  try { history.pushState('catalogo', ''); } catch (e) {}
-  if (catalogo) { dibujarCatalogo(); return; }
-  var pedido = new XMLHttpRequest();
-  pedido.open('GET', 'catalogo.json');
-  pedido.onload = function () {
-    try { catalogo = JSON.parse(pedido.responseText); } catch (e) { pedido.onerror(); return; }
-    dibujarCatalogo();
-  };
-  pedido.onerror = function () {
-    document.getElementById('cat-titulo').textContent = 'No se pudo cargar el catálogo.';
+  anotarPaso('catalogo');
+  prepararCatalogo();
+}
+
+function prepararCatalogo() {
+  if (!grilla || !catalogo.length) {
+    document.getElementById('cat-titulo').textContent = 'Cargando las películas';
     document.getElementById('cat-ver').style.display = 'none';
     catalogoFoco = -1;
     document.getElementById('cat-volver').classList.add('foco');
-  };
-  pedido.send();
+    return;
+  }
+  catalogo = ordenarCatalogo(catalogo);
+  catalogoFoco = 0;
+  dibujarCatalogo();
+}
+
+function ocultarCatalogo() {
+  catalogoAbierto = false;
+  document.getElementById('catalogo').style.display = 'none';
+  if (!encendida) enfocarInicio(true);
 }
 
 function cerrarCatalogo() {
   if (!catalogoAbierto) return;
-  catalogoAbierto = false;
-  document.getElementById('catalogo').style.display = 'none';
-  if (history.state === 'catalogo') history.back();
-  if (!encendida) enfocarInicio(true);
+  ocultarCatalogo();
+  deshacerPaso('catalogo');
 }
+
+// Historial del navegador, para que Atrás recorra la app (películas, tele, inicio) en vez de salir
+function anotarPaso(paso) { try { if (history.state !== paso) history.pushState(paso, ''); } catch (e) {} }
+function deshacerPaso(paso) { if (history.state === paso) history.back(); }
+try { history.replaceState(null, ''); } catch (e) {}
+
+window.addEventListener('popstate', function () {
+  if (catalogoAbierto) ocultarCatalogo();
+  else if (encendida && history.state !== 'tele') {
+    if (guiaAbierta) { cerrarGuia(); anotarPaso('tele'); }
+    else if (menuAbierto) { ocultarOsd(); anotarPaso('tele'); }
+    else apagar();
+  }
+});
 
 function dibujarCatalogo() {
   document.getElementById('cat-afiches').innerHTML = catalogo.map(function (p, i) {
     var hay = proximaEmision(p.carpeta);
     return '<div class="afiche' + (hay ? '' : ' pronto') + '" data-i="' + i + '"><img src="afiches/' + p.carpeta + '.jpg" alt="' +
-      escapar(p.titulo) + '">' + (hay ? '' : '<span>Próximamente</span>') + '</div>';
+      escapar(p.titulo) + '">' + (hay ? '<div class="insignia"></div>' : '<span>Próximamente</span>') + '</div>';
   }).join('');
+  actualizarInsignias();
   enfocarAfiche(Math.max(0, catalogoFoco));
+}
+
+function actualizarInsignias() {
+  var afiches = document.querySelectorAll('.afiche');
+  for (var n = 0; n < afiches.length; n++) {
+    var insignia = afiches[n].querySelector('.insignia');
+    var hay = insignia && proximaEmision(catalogo[n].carpeta);
+    if (!hay) continue;
+    var alAire = hay.empieza <= ahoraSeg();
+    // En vivo: punto rojo y canal. Más tarde: relojito y hora, más discreto
+    var texto = alAire ? '<i class="vivo"></i>Canal ' + grilla.canales[hay.canal].numero :
+      '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>' + hora(hay.empieza);
+    insignia.classList.toggle('espera', !alAire);
+    // Solo se toca si cambió, para no reiniciar el parpadeo
+    if (insignia.getAttribute('data-texto') !== texto) {
+      insignia.setAttribute('data-texto', texto);
+      insignia.innerHTML = texto;
+    }
+  }
 }
 
 function enfocarAfiche(i) {
@@ -955,6 +1227,7 @@ function enfocarAfiche(i) {
   var afiches = document.querySelectorAll('.afiche');
   for (var n = 0; n < afiches.length; n++) afiches[n].classList.toggle('foco', n === i);
   document.getElementById('cat-volver').classList.toggle('foco', i < 0);
+  document.getElementById('cat-ver').classList.toggle('foco', i >= 0);
   if (i < 0) return;
 
   // Si la lista no entra en pantalla, la acompaña
@@ -965,20 +1238,37 @@ function enfocarAfiche(i) {
     caja.scrollTop = a.offsetTop + a.offsetHeight - caja.clientHeight + 10;
   }
 
-  var hay = proximaEmision(catalogo[i].carpeta);
-  var numero = hay && grilla.canales[hay.canal].numero;
-  document.getElementById('cat-titulo').textContent = catalogo[i].titulo;
-  document.getElementById('cat-estado').textContent = !hay ? 'Próximamente' :
-    hay.empieza <= ahoraSeg() ? 'Al aire ahora, hasta las ' + hora(hay.termina) : 'Empieza a las ' + hora(hay.empieza);
-  var ver = document.getElementById('cat-ver');
-  ver.style.display = hay ? 'block' : 'none';
-  ver.textContent = 'Ver canal ' + numero;
+  mostrarDatos(i);
 }
 
+function mostrarDatos(i) {
+  var hay = proximaEmision(catalogo[i].carpeta);
+  var numero = hay && grilla.canales[hay.canal].numero;
+  var enVivo = hay && hay.empieza <= ahoraSeg();
+  document.getElementById('cat-titulo').textContent = catalogo[i].titulo;
+  document.getElementById('cat-sinopsis').textContent = catalogo[i].sinopsis || '';
+  document.getElementById('cat-estado').textContent = !hay ? 'Todavía no está en la programación' :
+    enVivo ? 'En vivo por canal ' + numero + ' hasta las ' + hora(hay.termina) :
+    'Empieza a las ' + hora(hay.empieza) + ' por canal ' + numero;
+  var ver = document.getElementById('cat-ver');
+  ver.style.display = hay ? '' : 'none';
+  ver.textContent = enVivo ? 'Ver en vivo' : 'Ir al canal ' + numero;
+}
+
+var avisoAlEncender = '';
 function verDelCatalogo() {
+  if (!grilla || !catalogo.length) return;
   var hay = proximaEmision(catalogo[catalogoFoco < 0 ? catalogoUltimo : catalogoFoco].carpeta);
   if (!hay) return;
+  var titulo = catalogo[catalogoFoco < 0 ? catalogoUltimo : catalogoFoco].titulo;
+  if (encendida) {
+    cerrarCatalogo();
+    irAlCanal(hay.canal, titulo, hay.empieza);
+    return;
+  }
   canalActual = hay.canal;
+  try { localStorage.setItem('canal', grilla.canales[canalActual].numero); } catch (e) {}
+  if (hay.empieza > ahoraSeg()) avisoAlEncender = titulo + ' empieza a las ' + hora(hay.empieza);
   encender();
 }
 
@@ -988,10 +1278,9 @@ function teclaCatalogo(k, e) {
   if (k === TECLA.ATRAS || k === TECLA.ESC) cerrarCatalogo();
   else if (i < 0) {
     if (k === TECLA.OK) cerrarCatalogo();
-    else if (catalogo && (k === TECLA.DER || k === TECLA.ARRIBA)) enfocarAfiche(catalogoUltimo);
+    else if (grilla && catalogo.length && (k === TECLA.DER || k === TECLA.ARRIBA)) enfocarAfiche(catalogoUltimo);
     else return;
   }
-  else if (!catalogo) return;
   else if (k === TECLA.OK) verDelCatalogo();
   else if (k === TECLA.IZQ) enfocarAfiche(i % columnas === 0 ? -1 : i - 1);   // a la izquierda de todo está Volver
   else if (k === TECLA.DER) { if (i % columnas < columnas - 1 && i + 1 < catalogo.length) enfocarAfiche(i + 1); }
@@ -1005,7 +1294,7 @@ document.getElementById('boton-catalogo').onclick = function (e) {
   e.stopPropagation();
   abrirCatalogo();
 };
-// El primer toque elige la película y el segundo pone su canal
+// Con el dedo, el primer toque elige la película y el segundo pone su canal
 document.getElementById('cat-afiches').onclick = function (e) {
   var a = e.target;
   while (a && a !== this && !a.dataset.i) a = a.parentNode;
@@ -1013,25 +1302,39 @@ document.getElementById('cat-afiches').onclick = function (e) {
   var i = Number(a.dataset.i);
   if (i === catalogoFoco) verDelCatalogo(); else enfocarAfiche(i);
 };
+if (!tactil) {
+  document.getElementById('cat-afiches').onmouseover = function (e) {
+    var a = e.target;
+    while (a && a !== this && !a.dataset.i) a = a.parentNode;
+    if (a && a !== this && Number(a.dataset.i) !== catalogoFoco) enfocarAfiche(Number(a.dataset.i));
+  };
+  document.getElementById('cat-volver').onmouseover = function () { enfocarAfiche(-1); };
+  document.getElementById('boton-encender').onmouseover = function () { enfocarInicio(false); };
+  document.getElementById('boton-catalogo').onmouseover = function () { enfocarInicio(true); };
+}
 document.getElementById('cat-ver').onclick = verDelCatalogo;
 document.getElementById('cat-volver').onclick = cerrarCatalogo;
-window.addEventListener('popstate', cerrarCatalogo);   // botón Atrás del celular o del navegador
 
 // 11. ENCENDER
+var esperaTubo = null;
+var finTubo = null;
 function animarTubo() {
   var tubo = document.getElementById('tubo');
+  tubo.classList.remove('listo');
   tubo.style.display = 'block';
 
   // La palabra queda al menos 3,2 s y como mucho 7 s si el video tarda
   var empezo = Date.now();
-  var espera = setInterval(function () {
+  esperaTubo = setInterval(function () {
     var paso = Date.now() - empezo;
     if (paso < 3200 || (paso < 7000 && (video.paused || video.readyState < 3))) return;
-    clearInterval(espera);
+    clearInterval(esperaTubo);
     tubo.classList.add('listo');
     if (planActual && !guiaAbierta && !menuAbierto) mostrarOsd();
-    setTimeout(function () {
-      tubo.parentNode.removeChild(tubo);
+    mostrarMensaje(avisoAlEncender);
+    avisoAlEncender = '';
+    finTubo = setTimeout(function () {
+      tubo.style.display = 'none';
       mostrarGesto();
     }, 1200);
   }, 100);
@@ -1040,10 +1343,13 @@ function animarTubo() {
 function encender() {
   if (encendida) return;
   encendida = true;
-  var inicio = document.getElementById('encender');
-  inicio.parentNode.removeChild(inicio);
   catalogoAbierto = false;
+  document.getElementById('encender').style.display = 'none';
   document.getElementById('catalogo').style.display = 'none';
+  try {
+    if (history.state === 'catalogo') history.replaceState('tele', '');
+    else anotarPaso('tele');
+  } catch (e) {}
   animarTubo();
 
   var raiz = document.documentElement;
@@ -1051,15 +1357,52 @@ function encender() {
     var promesa = raiz.requestFullscreen();
     if (promesa && promesa.catch) promesa.catch(function () {});
   }
-  if (grilla) sintonizar();
+  if (grilla) sintonizar(true);
+}
+
+// Vuelve al inicio y suelta el video
+function apagar() {
+  if (!encendida) return;
+  ocultarOsd();
+  if (guiaAbierta) cerrarGuia();
+  ocultarGesto();
+  encendida = false;
+  planActual = null;
+  alEstarHls = null;
+  avisoAlEncender = '';
+  bufferDigitos = '';
+  [timerCarga, timerEspera, timerSenal, timerDigitos, finTubo].forEach(clearTimeout);
+  clearInterval(esperaTubo);
+  mostrarSenal('');
+  mostrarMensaje('');
+  actualizarPlaca();
+  document.getElementById('digitos').style.display = 'none';
+  document.getElementById('tubo').style.display = 'none';
+  if (hls) { hls.destroy(); hls = null; }
+  video.onerror = null;
+  video.pause();
+  video.removeAttribute('src');
+  video.load();
+  if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen();
+  document.getElementById('encender').style.display = '';
+  enfocarInicio(false);
+  deshacerPaso('tele');
 }
 
 if (tactil) {
-  document.getElementById('pista').textContent = 'Deslizá arriba o abajo para cambiar de canal. Tocá la pantalla para ver el menú.';
+  document.getElementById('pista').textContent = 'Con la tele encendida, deslizá para cambiar de canal y tocá para abrir el menú';
 }
+pistaOriginal = document.getElementById('pista').textContent;
 colgarGuirnaldas();
 nevar();
-cargarGrilla();
+cargarDatos();
+window.addEventListener('load', function () {
+  bajarHls();
+  // Con el inicio ya en pantalla, deja los afiches bajados para que el catálogo abra al instante
+  setTimeout(function () {
+    if (!encendida && catalogo) catalogo.forEach(function (p) { new Image().src = 'afiches/' + p.carpeta + '.jpg'; });
+  }, 2500);
+});
 document.getElementById('encender').onclick = encender;
 document.getElementById('boton-encender').focus();
 </script>
